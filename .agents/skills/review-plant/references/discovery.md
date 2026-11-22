@@ -52,7 +52,12 @@ schemas and predicate definitions at the pinned revision.
 - Choose one primary candidate for the crop and for each compared cultivar
   when supported. Open the image bytes and primary source page. Check the
   caption, named cultivar or accession, and visual content. Prefer a clear
-  photograph that shows the plant or edible part in its growing environment.
+  close-up that makes the plant or edible part easy to recognize at catalog
+  size. Favor frames free of people and visible body parts. Natural
+  backgrounds are welcome. Growing context helps when it makes the subject
+  clearer. For an underground crop such as carrot, a tight photo of harvested
+  roots with their tops attached, including a farm-stand display, can show the
+  edible part clearly.
   Label a captioned illustration as such. Where an exact cultivar image
   is unavailable, mark the crop photo as a fallback. If no suitable crop
   image can be verified, report the gap and its cause.
