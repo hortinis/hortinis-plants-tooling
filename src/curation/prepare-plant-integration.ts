@@ -201,8 +201,17 @@ export async function preparePlantIntegration(
         evidenceId,
       );
       if (existing) continue;
+      const [, legacyPrefix] = supplementalPackagePrefixes(
+        pin.id,
+        pin.revision,
+        pin.sha256,
+        evidenceId,
+      );
+      const legacyOccupied = dependencies.some(
+        (row) => row.path === legacyPrefix + "source.json",
+      );
       const alias =
-        pin.revision === 1
+        pin.revision === 1 && !legacyOccupied
           ? `${pin.id}:${evidenceId}`
           : `${pin.id}:${evidenceId}:r${pin.revision}:${pin.sha256}`;
       const sourceId = mintStableId(
