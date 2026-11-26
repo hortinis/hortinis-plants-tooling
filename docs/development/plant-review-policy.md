@@ -46,6 +46,12 @@ and reuse prior dispositions.
 
 A research session is complete when all domains and source candidates have a disposition, discovery outputs are selected or have documented gaps for a new review, significant conflicts have a reasoned recommendation or explicit gap, evidence and rights limitations are visible, and the summary and packet pass the checks below. Complete research can contain unresolved claims; it does not establish C4/C5 readiness or release eligibility.
 
+For a focused yield and spacing follow-up, account for yield under harvest
+and spacing under planting. Preserve the prior dispositions for domains outside
+the assignment. An assigned crop group is a queue of one-plant reviews with
+separate approval summaries. Use the skill's group reference and the data
+checkout's yield and spacing plan.
+
 ## Evidence and selection
 
 Start with pinned GROW/CropGraph records and existing WFO/TAXREF outcomes. For missing, conflicting or unusable claims, prefer relevant primary horticultural sources with explicit commercial reuse terms. Assess expertise, methodology, age, growing system, region and cultivar coverage. Two websites repeating the same source are not independent corroboration. One authoritative, directly applicable source can be sufficient; use independent evidence when conflict, inference or weak context warrants it.
@@ -65,6 +71,11 @@ Preserve source release/version (or unknown publication date plus observation da
 Exclude non-commercial material from commercial recommendations. Do not equate factual/numeric extraction, a government domain, citations or paraphrasing with permission. OpenMB and CC BY terms require attribution and respect third-party exclusions. An uncredited third-party image or seed packet is not cleared by the host's general policy. Unknown rights stay in progress; explicit incompatible rights prevent admission.
 
 Capture permitted original documents or short review extracts with SHA-256 when possible. Label extracts accurately and retain the original locator; an extract checksum does not prove original-document archiving. If only a URL/search index is available, mark reference-only and disclose the reproducibility gap. Avoid copying protected full text. Store large/redistribution-uncertain originals in the appropriate ignored source-input cache, not Git. Keep authored review packets, permitted small evidence and summaries in Git-eligible paths.
+
+For the internal yield and spacing plan, commercial rights validation is
+deferred. Preserve available licence information, record unresolved rights in
+the packet, and follow evidence capture terms. Apply the commercial rights
+checks when preparing a commercial release.
 
 ## Research stopping rule
 

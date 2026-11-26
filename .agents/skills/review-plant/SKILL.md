@@ -1,6 +1,6 @@
 ---
 name: review-plant
-description: Review one Hortinis catalog plant and save a source-backed proposal and curator summary. Use for plant claims and discovery, including browse categories, cultivar comparisons, bilingual descriptions, and images for curator review.
+description: Review a Hortinis catalog plant for curator approval, including claims and discovery, or review yield and planting spacing for an assigned edible crop group using one packet per plant.
 ---
 
 # Review one plant
@@ -8,6 +8,13 @@ description: Review one Hortinis catalog plant and save a source-backed proposal
 Locate the Hortinis tooling and data checkouts. In the tooling checkout at the revision declared in the data checkout’s `tooling-lock.json`, read `docs/development/plant-review-policy.md` for coverage, source selection, rights, approvals and integration. Read the applicable `AGENTS.md` instructions in both checkouts and the assigned plant’s existing reviews in the data checkout. If a required checkout or the policy is unavailable, identify the missing dependency.
 
 Work autonomously through all eight coverage domains for the assigned plant. Use existing pinned records and targeted source research; decide routine alternatives and preserve uncertainty. Ask only for indispensable clarification, while continuing independent work. Never convert recommendations into curator approvals. Do not launch other sessions or subagents unless explicitly authorized.
+
+## Yield and spacing group reviews
+
+For an assigned group in the edible yield and spacing plan, follow the
+[yield and spacing reference](references/yield-and-spacing.md). Review the
+assigned plants one at a time and prepare a separate curator approval summary
+for each. Use the focused follow-up workflow for previously reviewed plants.
 
 ## Catalog discovery
 

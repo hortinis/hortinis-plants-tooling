@@ -1,4 +1,4 @@
 interface:
   display_name: "Review Plant Claims"
-  short_description: "Review plant data and photos for curator approval"
-  default_prompt: "Use $review-plant to review the assigned plant, select source-backed discovery data, and show the chosen photos in the curator summary."
+  short_description: "Review plant claims, discovery, yield and spacing"
+  default_prompt: "Use $review-plant to review the assigned plant or run a yield and spacing review for an assigned edible crop group."
