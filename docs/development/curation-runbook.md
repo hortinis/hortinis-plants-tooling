@@ -182,3 +182,35 @@ inheritance and projection rules. It builds deterministic JSONL.gz chunks, relea
 manifests and attribution, and owns publication. C4 readiness is not `fr-mvp`
 approval. A successful rehearsal can accompany `in progress` editorial readiness;
 it must never change actual source admission or authoring reviews.
+
+## Revised discovery admission
+
+The historical reviewed batch uses its frozen scope preparation and schema
+assessment. Use discovery mode to resolve curator receipts across revisions.
+The mode checks the packet and discovery digests, approved IDs and active
+bindings against the frozen reviewed inventory. An unbound cultivar scope
+requires explicit identity approval. Crop fallback placements may retain a
+separate review-local pictured scope.
+
+```sh
+pnpm curate:reviewed-batch --data-root "$catalog" --discovery --plan "$local_jpeg_directory"
+pnpm curate:prepare-integration --data-root "$catalog" --revisions > "$preparation"
+pnpm curate:admit-sources --data-root "$catalog" "$preparation" "$base_sha256" "$package_id"
+pnpm curate:reviewed-batch --data-root "$catalog" --discovery --apply "$next_sha256" "$local_jpeg_directory"
+```
+
+Use data-root-relative paths for the preparation and JPEG input directory.
+Source admission accepts a list of selected package IDs. Packages for revised
+evidence use the packet ID, revision, digest and evidence ID. Earlier packages
+keep their original IDs and bytes. A supplemental assertion can bind its
+content approval to discovery receipt pins, the exact frozen scope and the
+registered package pins through `discoveryApproval`. Existing context and
+rights-review prerequisites apply. Browse and photo transactions preserve
+approved proposal IDs and separate evidence references. The local rehearsal
+copies hash-matched original JPEGs with recorded public terms and credit.
+
+Build an internal candidate with
+`dist/artifact/internal-discovery-catalog.js --freeze|--build RELEASE_METADATA BILINGUAL_BASE LOCAL_ASSETS OUTPUT`.
+The profile pins the authoring fingerprint, consumer rehearsal and claim
+reconciliation. The command uses the authoring content projection and
+produces a versioned `dev-validation` candidate with an optional image index.

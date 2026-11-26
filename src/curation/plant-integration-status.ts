@@ -6,7 +6,7 @@ import { validate } from "../schema/validation-api.js";
 import { consolidatePlantReviews } from "./plant-review-consolidation.js";
 import { object, records, same } from "./curation-artifacts.js";
 import { readReviewedDispositions } from "./resolved-reviewed-plant-batch.js";
-import { mintStableId } from "./grow-wfo-apply.js";
+import { findSupplementalPackage } from "./prepare-plant-integration.js";
 import { validateGrowWfoDataset } from "./grow-wfo-validation.js";
 import { prepareCanonicalSubjectAdmission } from "./canonical-subject-admission.js";
 import {
@@ -59,26 +59,16 @@ export async function plantIntegrationStatus(root: string) {
       const evidenceIds = claim.evidenceIds as string[];
       const supplementalEvidenceIds = [];
       for (const evidenceId of evidenceIds) {
-        const alias = `${packet.id}:${evidenceId}`;
-        const admissionId = mintStableId(
-          "plant-integration-preparation",
-          "source-admissions",
-          alias,
+        const registered = await findSupplementalPackage(
+          root,
+          dependencies,
+          packet.id,
+          packet.revision,
+          packet.sha256,
+          evidenceId,
         );
-        const prefix = `data/sources/supplemental/${admissionId}/`;
-        if (!dependencies.some((row) => row.path === `${prefix}source.json`))
-          continue;
-        const receipt = object(
-          JSON.parse(
-            await readFile(resolve(root, `${prefix}provenance.json`), "utf8"),
-          ),
-        );
-        if (
-          receipt.packetId !== packet.id ||
-          receipt.packetSha256 !== packet.sha256 ||
-          receipt.evidenceId !== evidenceId
-        )
-          throw new Error("Stale supplemental provenance");
+        if (!registered) continue;
+        const { prefix, entry: receipt } = registered;
         for (const [role, key] of [
           ["source", "source"],
           ["licence", "licence"],

@@ -1,3 +1,4 @@
+import { posix } from "node:path";
 import { readFile } from "node:fs/promises";
 import { dataRoot } from "../repository-paths.js";
 import { validate } from "../schema/validation-api.js";
@@ -13,6 +14,14 @@ import {
   assertSchema,
   type RecordValue,
 } from "./curation-artifacts.js";
+import { findSupplementalPackage } from "./prepare-plant-integration.js";
+import {
+  checkPins,
+  frozenDiscoveryScope,
+  readDiscoveryApproval,
+  requireSame,
+  type Pin,
+} from "./discovery-approvals.js";
 import { mintStableId } from "./grow-wfo-apply.js";
 import { validateGrowWfoDataset } from "./grow-wfo-validation.js";
 import {
@@ -73,6 +82,50 @@ export async function admitSupplementalAssertion(
     throw new Error(
       "An explicit administrative pending-rights review is required",
     );
+  const discoveryPins: Pin[] = [];
+  if (input.discoveryApproval !== undefined) {
+    const approved = object(input.discoveryApproval);
+    const packetDirectory = posix.dirname(packetPath);
+    const discovery = await readDiscoveryApproval(root, packetDirectory);
+    requireSame(
+      discovery.pins.packet,
+      { path: packetPath, sha256: input.packetSha256 },
+      "Different discovery packet pin",
+    );
+    requireSame(
+      approved.inputs,
+      discovery.pins,
+      "Different discovery approval pins",
+    );
+    if (!discovery.claims.some((row) => row.id === input.claimId))
+      throw new Error("Claim ID omitted from curator discovery approval");
+    const frozen = await frozenDiscoveryScope(root);
+    const scope = discovery.scopes.get(scopeId)!;
+    const mapping = frozen.scopes.get(field(packet, "id") + ":" + scopeId);
+    const exact = object(mapping?.exactCatalogSubject ?? {});
+    if (
+      scope.catalogSubjectId &&
+      exact.id &&
+      scope.catalogSubjectId !== exact.id
+    )
+      throw new Error("Conflicting scope binding");
+    const subjectId = scope.catalogSubjectId ?? exact.id;
+    if (!subjectId || subjectId !== object(input.subject).id)
+      throw new Error("Claim requires exact identity approval");
+    requireSame(
+      approved.mapping,
+      {
+        ...(exact.id ? { id: mapping!.id } : {}),
+        inventory: frozen.pin,
+        scopeId,
+        subject: input.subject,
+        packetSha256: input.packetSha256,
+        revision: packet.revision,
+      },
+      "Different discovery scope approval",
+    );
+    discoveryPins.push(...Object.values(discovery.pins), frozen.pin);
+  }
   const dataset = await containedPath(root, "data/curation/grow-wfo-initial");
   const unlock = await acquireDatasetLock(dataset);
   try {
@@ -121,24 +174,24 @@ export async function admitSupplementalAssertion(
     )
       throw new Error("Approved context must already exist");
     const evidenceIds: string[] = [];
+    const exactSourcePackages: Pin[] = [];
     const pinnedPackages: { path: string; sha256: string }[] = [];
     for (const evidenceId of strings(claim.evidenceIds)) {
-      const admissionId = mintStableId(
-        "plant-integration-preparation",
-        "source-admissions",
-        `${String(packet.id)}:${evidenceId}`,
+      const registered = await findSupplementalPackage(
+        root,
+        baseline.loaded.manifest.dependencies,
+        field(packet, "id"),
+        Number(packet.revision),
+        field(input, "packetSha256"),
+        evidenceId,
       );
-      const path = `data/sources/supplemental/${admissionId}/provenance.json`;
-      const bytes = await readFile(await containedPath(root, path));
+      if (!registered)
+        throw new Error(
+          "Source package is not admitted for the approved revision",
+        );
+      const { path, bytes, entry } = registered;
       pinnedPackages.push({ path, sha256: digest(bytes) });
-      const entry = object(JSON.parse(bytes.toString("utf8")));
-      if (
-        entry.packetId !== packet.id ||
-        entry.packetRevision !== packet.revision ||
-        entry.packetSha256 !== input.packetSha256 ||
-        entry.evidenceId !== evidenceId
-      )
-        throw new Error("Source package does not match approved evidence");
+      exactSourcePackages.push({ path, sha256: digest(bytes) });
       const source = object(entry.source),
         licence = object(entry.licence),
         manifest = object(entry.sourceManifest);
@@ -219,6 +272,12 @@ export async function admitSupplementalAssertion(
         },
       });
     }
+    if (input.discoveryApproval !== undefined)
+      requireSame(
+        object(input.discoveryApproval).sourcePackages,
+        exactSourcePackages,
+        "Different exact discovery source packages",
+      );
     const existingRightsReview = original
       .get("reviews")
       ?.find((review) => review.id === rightsReview.id);
@@ -250,6 +309,9 @@ export async function admitSupplementalAssertion(
         claim,
         scope: records(packet.scopes).find((row) => row.id === scopeId),
         sourcePackages: pinnedPackages,
+        ...(input.discoveryApproval === undefined
+          ? {}
+          : { discoveryApproval: input.discoveryApproval }),
         assertion,
         rightsReview,
       },
@@ -277,6 +339,7 @@ export async function admitSupplementalAssertion(
             input.packetSha256
         )
           throw new Error("Inputs changed during admission");
+        await checkPins(root, discoveryPins);
         for (const pin of pinnedPackages)
           if (
             digest(await readFile(await containedPath(root, pin.path))) !==
