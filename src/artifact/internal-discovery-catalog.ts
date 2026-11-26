@@ -92,8 +92,17 @@ export async function buildInternalDiscoveryCatalog(options: {
         "Discovery record has not been admitted: " + String(expected.id),
       );
     const { discoveryTransaction, ...receipt } = current;
+    const admission = object(receipt.discoveryAdmission);
+    if (admission.toolingRevision !== profile.admissionToolingRevision)
+      throw new Error("Unexpected discovery admission tooling revision");
     requireSame(
-      receipt,
+      {
+        ...receipt,
+        discoveryAdmission: {
+          ...admission,
+          toolingRevision: plan.toolingRevision,
+        },
+      },
       expected,
       "Discovery decision differs from current pinned inputs",
     );
@@ -161,9 +170,11 @@ export async function buildInternalDiscoveryCatalog(options: {
       throw new Error("Dangling internal catalog reference: " + missing);
   }
   const sourceIds = new Set(families.source!.map((row) => row.id));
+  const sourceKey = (row: RecordValue) =>
+    row.sourceRecordKey ? object(object(row.sourceRecordKey).source) : row;
   const evidenceManifests = new Set(
     families["evidence-reference"]!.map(
-      (row) => object(object(row.sourceRecordKey).source).sourceManifestId,
+      (row) => sourceKey(row).sourceManifestId,
     ),
   );
   const dependencies = manifest.dependencies.filter(
@@ -174,18 +185,16 @@ export async function buildInternalDiscoveryCatalog(options: {
     const input = await readPinned(root, dep.path);
     requireSame(input.pin.sha256, dep.sha256, "Source manifest SHA changed");
     const value = object(input.value);
-    if (!sourceIds.has(object(value.provider).id))
-      throw new Error("Source manifest provider is not emitted");
     assertSchema({ validate }, schema + "source-manifest", value);
     sourceManifests.push(value);
   }
   const sourceReleases = distinctIds(sourceManifests);
   for (const reference of families["evidence-reference"]!) {
-    const key = object(object(reference.sourceRecordKey).source);
+    const key = sourceKey(reference);
     const source = sourceReleases.get(field(key, "sourceManifestId"));
     if (
       !source ||
-      object(source.provider).id !== key.sourceId ||
+      !sourceIds.has(key.sourceId) ||
       object(source.release).identifier !== key.sourceReleaseId
     )
       throw new Error("Unresolved source release for " + String(reference.id));
