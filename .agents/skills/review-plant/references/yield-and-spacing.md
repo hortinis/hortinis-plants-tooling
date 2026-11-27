@@ -18,20 +18,28 @@ ornamentals and cover crops.
   gap or inapplicability. Keep a crop-level claim on its approved subject
   and name that subject when citing it for a variety. Keep conflicting
   observations traceable to their own evidence and context.
-- Propose yield in the packet's `harvest` domain. Capture the part harvested,
-  source amount and unit, plant/area/row denominator, harvest period and
-  growing conditions. Preserve meaningful total/marketable, fresh/dry and
-  area-basis distinctions, and perennial age, rootstock or training where
-  reported. Distinguish measured trials from planning estimates and derived
-  results. Convert bases only with matching density or row geometry and a
-  documented area definition. While the pinned tooling lacks a compatible
-  yield predicate, set `implementation.predicate` to `null` and
+- Propose yield in the packet's `harvest` domain as total fresh mass of the
+  named edible part before grading, per square metre of planted growing area
+  over one complete crop cycle. Include internal row spacing and exclude
+  external paths and headlands from the area. Use one full production year
+  for a bearing perennial. The unit is `kg/m2`. Use a JSON number in `amount` or an ordered
+  pair of JSON numbers in `minimum` and `maximum`. Keep the unit, harvest
+  basis, growing conditions and source references outside the numerical
+  fields. Compare only matching harvested parts, time bases and systems.
+- Convert source mass or denominator only when the original measurement
+  supports the same harvest definition and period. Use density or row
+  geometry and area from the same observation. Keep fruit counts, dry mass,
+  partial harvests, marketable-only results and ambiguous area or grade
+  definitions as evidence. Leave the comparable yield missing if the source
+  cannot support it. While the pinned tooling lacks a compatible yield
+  predicate, set `implementation.predicate` to `null` and
   `implementation.status` to `planned`. Explain the needed representation.
-- Propose spacing in the `planting` domain. Use `establishment_guidance` when
-  the pinned contract preserves the claim. Preserve final in-row and
-  between-row distances together when reported together, along with layout,
-  growing system and plant density where supplied. Keep final spacing,
-  sowing intervals and thinning specifications distinct.
+- Propose spacing in the `planting` domain with `establishment_guidance` when
+  the pinned contract preserves it. Use `cm` for final plant-to-plant and
+  between-row distances, with numeric amounts or ordered numeric ranges.
+  Preserve paired distances, the layout and setting. Retain a usable single
+  axis with the other axis missing. Keep density, sowing intervals and
+  thinning specifications outside the comparable spacing fields.
 - Preserve the source release, source record, exact locator, original value,
   geography, available licence information and review state. Prefer relevant
   metropolitan-France evidence, including Corsica, and retain the original
@@ -45,6 +53,7 @@ ornamentals and cover crops.
 Validate each packet against the schema at the locked tooling revision. Save
 one packet revision and one curator approval summary per plant. List each
 subject and its yield and spacing dispositions in the group handoff, with
-packet links, material gaps and claims awaiting representation. Report group
+packet links, numeric values in fixed-unit columns, material gaps and claims
+awaiting representation. Report group
 progress separately from packet completion. Follow the plan and existing
 admission workflow for any later approval, admission and internal delivery.
