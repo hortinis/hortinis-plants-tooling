@@ -1,8 +1,14 @@
 # Deterministic gzip
 
-The V1 local-validation artifact builder compresses already-framed bytes with a pinned Node.js 24
-zlib configuration. Compression uses the best zlib level, the default strategy, a fixed 32 KiB
-window and fixed memory settings. The same options apply to both the in-memory and streaming APIs.
+The V1 local-validation artifact builder compresses already-framed bytes with the zlib bundled in the
+Node.js version pinned in `.node-version`. Compression uses the best zlib level, the default strategy,
+a fixed 32 KiB window and fixed memory settings. The same options apply to both the in-memory and
+streaming APIs.
+
+Compressed bytes, and therefore artifact SHA-256 digests, depend on the bundled zlib implementation.
+Node.js 26 bundles zlib-ng, while Node.js 24 bundled classic zlib, so the same input can compress to
+different bytes. Rebuild a release with the runtime recorded in its verification metadata. Releases
+verified before the Node.js 26 pin record Node.js 24.
 
 The gzip header has no optional fields. Its modification time is zeroed and its operating-system
 marker is normalized to `255` so platform metadata cannot alter the artifact hash. The SHA-256

@@ -25,7 +25,7 @@ Each step is intended to be implemented and validated independently. Every compl
 
 ### C1.1 — Project bootstrap (`validated`)
 
-- Pin Node.js 24 and pnpm 11.26.0; stay on pnpm 11 while the pnpm 12 native CLI transition settles.
+- Pin Node.js 26 (in `.node-version`) and pnpm 11.26.0; stay on pnpm 11 while the pnpm 12 native CLI transition settles.
 - Create an ESM `package.json` and commit the pnpm lockfile.
 - Add strict TypeScript configuration.
 - Create minimal source and test directories.
@@ -66,7 +66,7 @@ Acceptance: tests and coverage run successfully from a clean checkout.
 
 ### C1.4 — Basic continuous integration
 
-- Run CI with Node.js 24 and the pinned pnpm version.
+- Run CI with Node.js 26 and the pinned pnpm version.
 - Install dependencies using the frozen lockfile.
 - Run formatting, linting, type-checking, build and tests.
 - Cache pnpm dependencies without caching generated catalog artifacts.

@@ -13,6 +13,6 @@ source releases
     -> Hortinis IndexedDB snapshot
 ```
 
-Use Node.js 24, TypeScript, pnpm, JSON Schema 2020-12, Ajv and Vitest. Stream large archives, including Practical Plants. Git is canonical editorial history; GitHub Actions validates and compiles releases. Generated artifacts are release assets, not source files.
+Use Node.js 26, TypeScript, pnpm, JSON Schema 2020-12, Ajv and Vitest. Stream large archives, including Practical Plants. Git is canonical editorial history; GitHub Actions validates and compiles releases. Generated artifacts are release assets, not source files.
 
 The catalog never owns personal garden data. A Hortinis sync server may host artifacts, but catalog installation remains separate from garden synchronization.

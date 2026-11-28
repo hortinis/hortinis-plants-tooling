@@ -4,7 +4,7 @@ This repository owns the schemas, source adapters, curation commands, validators
 
 ## Run the tooling
 
-Use Node.js 24 and the pnpm version declared in `package.json`. Check out the tooling commit recorded in the data repository's `tooling-lock.json` when validating a data change or preparing a release.
+Use Node.js 26 and the pnpm version declared in `package.json`. Check out the tooling commit recorded in the data repository's `tooling-lock.json` when validating a data change or preparing a release.
 
 From the tooling checkout, with the data checkout next to it:
 

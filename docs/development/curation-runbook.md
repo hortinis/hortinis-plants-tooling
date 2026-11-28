@@ -5,7 +5,7 @@
 
 ## Acquire and verify pinned inputs
 
-Run commands from the tooling checkout, at the revision declared in the data checkout’s `tooling-lock.json`. Use Node.js 24 and the pnpm version in `package.json`. Install dependencies with `pnpm install --frozen-lockfile`. The examples use a sibling data checkout.
+Run commands from the tooling checkout, at the revision declared in the data checkout’s `tooling-lock.json`. Use Node.js 26 and the pnpm version in `package.json`. Install dependencies with `pnpm install --frozen-lockfile`. The examples use a sibling data checkout.
 
 ```sh
 export HORTINIS_DATA_ROOT=../hortinis-plants

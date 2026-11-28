@@ -40,7 +40,7 @@ GROW/CropGraph cultivation candidates ──────────────
 ```
 
 Large archives and generated outputs remain in ignored `.cache` paths. Tracked files are source metadata,
-small fixtures, scope configuration and curator-owned authoring data. The implementation uses Node.js 24,
+small fixtures, scope configuration and curator-owned authoring data. The implementation uses Node.js 26,
 TypeScript, pnpm, JSON Schema 2020-12, Ajv and Vitest. No database, mandatory external API or runtime HTTP
 service is introduced.
 

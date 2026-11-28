@@ -15,7 +15,7 @@ This repository owns the schemas and tools used to build, validate, review, lice
 
 ## Toolchain
 
-- Use Node.js 24, TypeScript, pnpm, JSON Schema 2020-12, Ajv and Vitest.
+- Use Node.js 26, TypeScript, pnpm, JSON Schema 2020-12, Ajv and Vitest.
 - Use streaming transforms for large source archives.
 - Publish deterministic JSON Lines chunks compressed with gzip, conforming to Hortinis ADR-0014.
 - Do not add PostgreSQL, SQLite or a runtime HTTP service to this repository.

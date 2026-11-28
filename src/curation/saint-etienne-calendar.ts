@@ -135,10 +135,7 @@ interface Preview {
 
 function checkShape(id: string, value: unknown): void {
   const result = validate(id, value);
-  assert.ok(
-    result.valid,
-    result.valid ? undefined : JSON.stringify(result.errors),
-  );
+  if (!result.valid) assert.fail(JSON.stringify(result.errors));
 }
 
 function checkCapture(
