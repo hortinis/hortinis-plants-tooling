@@ -1847,6 +1847,7 @@ function checkFactValue(
       "mature_height",
       "mature_spread",
       "spacing",
+      "yield",
       "germination_days",
       "days_to_first_harvest",
     ].includes(predicate ?? "") &&

@@ -1643,6 +1643,110 @@
           }
         ]
       }
+    },
+    {
+      "id": "catalog-yield-range-valid",
+      "schemaId": "urn:hortinis:plants:schema:v1:plant-fact",
+      "fixture": "catalog-yield-range-valid.json",
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "id": "catalog-yield-amount-valid",
+      "schemaId": "urn:hortinis:plants:schema:v1:plant-fact",
+      "fixture": "catalog-yield-amount-valid.json",
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "id": "catalog-yield-mixed-bounds-invalid",
+      "schemaId": "urn:hortinis:plants:schema:v1:plant-fact",
+      "fixture": "catalog-yield-mixed-bounds-invalid.json",
+      "expected": {
+        "valid": false,
+        "errors": [
+          {
+            "instancePath": "",
+            "keyword": "if"
+          },
+          {
+            "instancePath": "/value",
+            "keyword": "if"
+          },
+          {
+            "instancePath": "/value/maximum",
+            "keyword": "false schema"
+          },
+          {
+            "instancePath": "/value/minimum",
+            "keyword": "false schema"
+          }
+        ]
+      }
+    },
+    {
+      "id": "catalog-yield-open-range-invalid",
+      "schemaId": "urn:hortinis:plants:schema:v1:plant-fact",
+      "fixture": "catalog-yield-open-range-invalid.json",
+      "expected": {
+        "valid": false,
+        "errors": [
+          {
+            "instancePath": "",
+            "keyword": "if"
+          },
+          {
+            "instancePath": "/value",
+            "keyword": "required"
+          },
+          {
+            "instancePath": "/value",
+            "keyword": "if"
+          }
+        ]
+      }
+    },
+    {
+      "id": "catalog-yield-untranslated-part-invalid",
+      "schemaId": "urn:hortinis:plants:schema:v1:plant-fact",
+      "fixture": "catalog-yield-untranslated-part-invalid.json",
+      "expected": {
+        "valid": false,
+        "errors": [
+          {
+            "instancePath": "",
+            "keyword": "if"
+          },
+          {
+            "instancePath": "/value/harvestedPart",
+            "keyword": "type"
+          }
+        ]
+      }
+    },
+    {
+      "id": "catalog-yield-value-valid",
+      "schemaId": "urn:hortinis:plants:schema:v1:yield",
+      "fixture": "catalog-yield-value-valid.json",
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "id": "catalog-yield-value-wrong-unit",
+      "schemaId": "urn:hortinis:plants:schema:v1:yield",
+      "fixture": "catalog-yield-value-wrong-unit.json",
+      "expected": {
+        "valid": false,
+        "errors": [
+          {
+            "instancePath": "/unit",
+            "keyword": "const"
+          }
+        ]
+      }
     }
   ]
 }

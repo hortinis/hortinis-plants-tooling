@@ -57,7 +57,8 @@
         "growing_temperature",
         "germination_days",
         "days_to_first_harvest",
-        "spacing"
+        "spacing",
+        "yield"
       ]
     },
     "value": {},
@@ -627,6 +628,17 @@
               { "properties": { "maximum": true }, "required": ["maximum"] }
             ]
           }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "predicate": { "const": "yield" } },
+        "required": ["predicate"]
+      },
+      "then": {
+        "properties": {
+          "value": { "$ref": "urn:hortinis:plants:schema:v1:yield" }
         }
       }
     }

@@ -1,0 +1,23 @@
+{
+  "id": "fact_catalog_yield_open_range_invalid",
+  "status": "active",
+  "subject": {
+    "type": "plant-concept",
+    "id": "plant_sweet_pepper"
+  },
+  "predicate": "yield",
+  "contextId": "context_pl_unheated_tunnel",
+  "evidenceReferenceIds": ["evidence_pepper_yield"],
+  "reviewId": "review_pepper_yield",
+  "value": {
+    "unit": "kg/m2",
+    "minimum": 3.1,
+    "harvestedPart": {
+      "en": "fresh pepper fruit",
+      "fr": "fruits frais de poivron"
+    },
+    "timeBasis": "crop-cycle",
+    "massBasis": "total-fresh-before-grading",
+    "areaBasis": "planted-area"
+  }
+}

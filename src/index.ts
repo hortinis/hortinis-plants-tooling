@@ -140,6 +140,7 @@ export { projectHarvestGuidance } from "./domain/harvest-guidance-projection.js"
 export { projectWateringGuidance } from "./domain/watering-guidance-projection.js";
 export { projectEstablishmentGuidance } from "./domain/establishment-guidance-projection.js";
 export { projectTemperatureGuidance } from "./domain/temperature-guidance-projection.js";
+export { projectYield } from "./domain/yield-projection.js";
 
 export { projectNutritionGuidance } from "./domain/nutrition-guidance-projection.js";
 export { projectPollinationGuidance } from "./domain/pollination-guidance-projection.js";

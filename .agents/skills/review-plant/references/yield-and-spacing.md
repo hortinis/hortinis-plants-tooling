@@ -31,9 +31,12 @@ ornamentals and cover crops.
   geometry and area from the same observation. Keep fruit counts, dry mass,
   partial harvests, marketable-only results and ambiguous area or grade
   definitions as evidence. Leave the comparable yield missing if the source
-  cannot support it. While the pinned tooling lacks a compatible yield
-  predicate, set `implementation.predicate` to `null` and
-  `implementation.status` to `planned`. Explain the needed representation.
+  cannot support it. Set `implementation.predicate` to `yield` and shape the
+  value to `schemas/catalog/v1/yield.schema.json`: `unit` `kg/m2`, `amount` or
+  both `minimum` and `maximum`, `timeBasis` `crop-cycle` or
+  `production-year`, `massBasis` `total-fresh-before-grading`, `areaBasis`
+  `planted-area`, and `harvestedPart` as English and French text. Keep the
+  source wording in evidence.
 - Propose spacing in the `planting` domain with `establishment_guidance` when
   the pinned contract preserves it. Use `cm` for final plant-to-plant and
   between-row distances, with numeric amounts or ordered numeric ranges.

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hortinis:plants:schema:v1:yield",
+  "title": "Hortinis comparable fresh yield",
+  "description": "Total fresh mass of the named edible part before grading per square metre of planted growing area, over one complete crop cycle or one production year of a bearing perennial.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["unit", "harvestedPart", "timeBasis", "massBasis", "areaBasis"],
+  "properties": {
+    "unit": { "const": "kg/m2" },
+    "amount": { "type": "number", "exclusiveMinimum": 0 },
+    "minimum": { "type": "number", "exclusiveMinimum": 0 },
+    "maximum": { "type": "number", "exclusiveMinimum": 0 },
+    "harvestedPart": {
+      "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/englishFrenchText"
+    },
+    "timeBasis": { "enum": ["crop-cycle", "production-year"] },
+    "massBasis": { "const": "total-fresh-before-grading" },
+    "areaBasis": { "const": "planted-area" }
+  },
+  "if": { "properties": { "amount": true }, "required": ["amount"] },
+  "then": { "properties": { "minimum": false, "maximum": false } },
+  "else": {
+    "properties": { "minimum": true, "maximum": true },
+    "required": ["minimum", "maximum"]
+  }
+}

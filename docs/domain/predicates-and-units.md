@@ -6,11 +6,27 @@ an untyped plant fact.
 
 ```text
 life_cycle
+cultivar_description
+tomato_fruit_type
+plant_form_description
+horticultural_classification
+regulated_seed_eligibility
+botanical_scope
+taxonomic_source_usage
 growth_habit
 mature_height
 mature_spread
 sun_requirement
 soil_texture
+site_guidance
+rotation_classification
+harvest_guidance
+care_guidance
+nutrition_guidance
+pollination_guidance
+watering_guidance
+establishment_guidance
+temperature_guidance
 soil_ph_range
 drainage_requirement
 water_requirement
@@ -20,11 +36,8 @@ germination_profile
 growing_temperature
 germination_days
 days_to_first_harvest
-harvest_guidance
-watering_guidance
-establishment_guidance
-nutrition_guidance
 spacing
+yield
 ```
 
 Authored timing predicates are `sowing_window`, `transplant_window`, `harvest_window` and
@@ -44,6 +57,33 @@ anchors and endpoints. Its curing and storage quantities retain their source tem
 
 [Planting and establishment guidance](establishment-guidance.md) keeps source timing, preparation,
 dimensions and thermal observations on the relevant action.
+
+## Yield
+
+`yield` records a comparable fresh yield for the exact subject and its cultivation context. The value is
+total fresh mass of the named edible part before grading, per square metre of planted growing area,
+including internal row spacing and excluding external paths and headlands. The time basis is one complete
+crop cycle or, for a bearing perennial, one production year.
+
+```json
+{
+  "unit": "kg/m2",
+  "minimum": 3.1,
+  "maximum": 5,
+  "harvestedPart": {
+    "en": "fresh pepper fruit",
+    "fr": "fruits frais de poivron"
+  },
+  "timeBasis": "crop-cycle",
+  "massBasis": "total-fresh-before-grading",
+  "areaBasis": "planted-area"
+}
+```
+
+Use `amount` for a single reported value, or both `minimum` and `maximum` for a supported range; the two
+forms are exclusive and the minimum must not exceed the maximum. Compare yields only within matching
+harvested parts, time bases and growing systems. Keep the source value, geography and growing system in
+evidence and context rather than in the value. Final spacing belongs to establishment guidance in `cm`.
 
 ## Temperature profiles
 
