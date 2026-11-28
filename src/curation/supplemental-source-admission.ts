@@ -11,8 +11,10 @@ import {
   digest,
   containedPath,
   assertSchema,
+  contentDigest,
   type RecordValue,
 } from "./curation-artifacts.js";
+import { mintStableId } from "./grow-wfo-apply.js";
 import { preparePlantIntegration } from "./prepare-plant-integration.js";
 import { validateGrowWfoDataset } from "./grow-wfo-validation.js";
 import {
@@ -29,13 +31,17 @@ export async function admitSupplementalSources(
   root: string,
   preparationPath: string,
   expectedDatasetSha256: string,
+  packageIds?: readonly string[],
 ) {
   const preparation = object(
     JSON.parse(
       await readFile(await containedPath(root, preparationPath), "utf8"),
     ),
   );
-  const current = await preparePlantIntegration(root);
+  const current = await preparePlantIntegration(
+    root,
+    preparation.includeEarlier === true,
+  );
   if (!same(current, preparation))
     throw new Error("Stale or altered source preparation");
   const dataset = await containedPath(root, datasetPath);
@@ -67,7 +73,12 @@ export async function admitSupplementalSources(
         Buffer.from(serializeCanonicalJson(value)),
         Buffer.from("\n"),
       ]);
-    for (const entry of records(preparation.sources)) {
+    const selected = records(preparation.sources).filter(
+      (row) => !packageIds || packageIds.includes(field(row, "id")),
+    );
+    if (packageIds && selected.length !== packageIds.length)
+      throw new Error("Unknown or duplicate source package selection");
+    for (const entry of selected) {
       const admissionId = field(entry, "id");
       const directory = `data/sources/supplemental/${admissionId}`;
       const absoluteDirectory = resolve(root, directory);
@@ -116,7 +127,15 @@ export async function admitSupplementalSources(
         expectedDatasetSha256
       )
         throw new Error("Dataset changed during admission");
-      if (!same(await preparePlantIntegration(root), preparation))
+      if (
+        !same(
+          await preparePlantIntegration(
+            root,
+            preparation.includeEarlier === true,
+          ),
+          preparation,
+        )
+      )
         throw new Error("Review inputs changed during admission");
       for (const dependency of newDependencies) {
         const bytes = await readFile(
@@ -126,7 +145,7 @@ export async function admitSupplementalSources(
           throw new Error("Source metadata changed during admission");
       }
     };
-    return await runDecisionTransaction({
+    const result = await runDecisionTransaction({
       directory: dataset,
       collections,
       original: collections,
@@ -145,6 +164,22 @@ export async function admitSupplementalSources(
       },
       beforePublish: verifyInputs,
     });
+    const packages = selected.map((entry) => ({
+      id: field(entry, "id"),
+      sha256: digest(canonical(entry)),
+    }));
+    return {
+      ...result,
+      packages,
+      transactionId: mintStableId(
+        "supplemental-source-admission-v1",
+        "transactions",
+        contentDigest({
+          expectedDatasetSha256,
+          packages,
+        }),
+      ),
+    };
   } finally {
     await release();
   }
@@ -173,9 +208,9 @@ async function immutableWrite(path: string, bytes: Buffer) {
 if (process.argv[1] === import.meta.filename) {
   try {
     const args = process.argv.slice(2).filter((arg) => arg !== "--");
-    if (args.length !== 2)
+    if (args.length < 2)
       throw new Error(
-        "Usage: source-admission <preparation.json> <current-dataset-sha256>",
+        "Usage: source-admission <preparation.json> <current-dataset-sha256> [package-id...]",
       );
     console.log(
       JSON.stringify(
@@ -183,6 +218,7 @@ if (process.argv[1] === import.meta.filename) {
           dataRoot(process.cwd()),
           args[0]!,
           args[1]!,
+          args.length > 2 ? args.slice(2) : undefined,
         ),
       ),
     );

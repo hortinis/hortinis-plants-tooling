@@ -1687,7 +1687,11 @@ function checkFactValue(
     Array.isArray(valueRecord?.observations) &&
     valueRecord.observations.some((entry: unknown) => {
       const observation = asRecord(entry);
-      return [observation?.quantity, observation?.duration].some((entry) => {
+      return [
+        observation?.quantity,
+        observation?.duration,
+        observation?.measurementDepth,
+      ].some((entry) => {
         const range = asRecord(entry);
         return (
           hasNumber(range?.minimum) &&
@@ -1772,6 +1776,18 @@ function checkFactValue(
       return steps.flatMap((item: unknown) => {
         const step = asRecord(item);
         const temperature = asRecord(step?.temperature);
+        const temperatureConditions = Array.isArray(
+          step?.allOfTemperatureConditions,
+        )
+          ? step.allOfTemperatureConditions.flatMap((entry: unknown) => {
+              const condition = asRecord(entry);
+              return [
+                condition?.quantity,
+                condition?.measurementDepth,
+                condition?.observationPeriod,
+              ];
+            })
+          : [];
         const dimensions = Array.isArray(step?.dimensions)
           ? step.dimensions.map(
               (dimension: unknown) => asRecord(dimension)?.quantity,
@@ -1781,8 +1797,10 @@ function checkFactValue(
           ...dimensions,
           asRecord(step?.timing)?.interval,
           step?.germinationDuration,
+          step?.duration,
           temperature?.quantity,
           temperature?.measurementDepth,
+          ...temperatureConditions,
         ];
       });
     });

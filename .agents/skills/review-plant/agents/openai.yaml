@@ -1,4 +1,4 @@
 interface:
   display_name: "Review Plant Claims"
-  short_description: "Review plant claims, discovery, yield and spacing"
+  short_description: "Review plant claims, discovery, temperature, yield and spacing"
   default_prompt: "Use $review-plant to review the assigned plant or run a yield and spacing review for an assigned edible crop group."

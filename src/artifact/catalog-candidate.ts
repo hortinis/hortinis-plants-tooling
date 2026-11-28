@@ -32,6 +32,8 @@ export async function buildCatalogCandidate(
     targetBytes?: number;
     maximumBytes?: number;
     profile?: "dev-validation" | "reviewed-catalog";
+    catalogVersion?: string;
+    generatedAt?: string;
   } = {},
 ) {
   const target = options.targetBytes ?? 1024 * 1024;
@@ -100,10 +102,10 @@ export async function buildCatalogCandidate(
   }
   const manifest = {
     schemaVersion: "1.0.0",
-    catalogVersion: "0.0.0",
+    catalogVersion: options.catalogVersion ?? "0.0.0",
     minimumConsumerVersion: "0.0.0",
     profile: options.profile ?? "dev-validation",
-    generatedAt: "2026-11-17T00:00:00Z",
+    generatedAt: options.generatedAt ?? "2026-11-17T00:00:00Z",
     requiredArtifacts: artifacts,
     optionalArtifacts: [],
   };

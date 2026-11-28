@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile, readdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { dataRoot } from "../repository-paths.js";
 import { format } from "prettier";
@@ -18,8 +18,60 @@ import {
   type RecordValue,
 } from "./curation-artifacts.js";
 
+export function supplementalPackagePrefixes(
+  packetId: string,
+  revision: number,
+  packetSha256: string,
+  evidenceId: string,
+) {
+  const alias = `${packetId}:${evidenceId}`;
+  return [`${alias}:r${revision}:${packetSha256}`, alias].map(
+    (key) =>
+      `data/sources/supplemental/${mintStableId("plant-integration-preparation", "source-admissions", key)}/`,
+  );
+}
+
+export async function findSupplementalPackage(
+  root: string,
+  dependencies: readonly { readonly path: string }[],
+  packetId: string,
+  revision: number,
+  sha256: string,
+  evidenceId: string,
+) {
+  for (const prefix of supplementalPackagePrefixes(
+    packetId,
+    revision,
+    sha256,
+    evidenceId,
+  )) {
+    if (!dependencies.some((row) => row.path === prefix + "source.json"))
+      continue;
+    const path = prefix + "provenance.json";
+    const bytes = await readFile(await containedPath(root, path));
+    const entry = object(JSON.parse(bytes.toString("utf8")));
+    if (
+      entry.packetId === packetId &&
+      entry.packetRevision === revision &&
+      entry.packetSha256 === sha256 &&
+      entry.evidenceId === evidenceId
+    )
+      return { prefix, path, bytes, entry };
+    if (
+      prefix ===
+      supplementalPackagePrefixes(packetId, revision, sha256, evidenceId)[0]
+    )
+      throw new Error(
+        "Changed revision-qualified supplemental provenance: " + path,
+      );
+  }
+}
+
 /** Preparation only: no content or rights approvals and no active dataset writes. */
-export async function preparePlantIntegration(root: string) {
+export async function preparePlantIntegration(
+  root: string,
+  includeEarlier = false,
+) {
   const inventory = await consolidatePlantReviews(root);
   if (inventory.checks.status !== "validated")
     throw new Error("Repair inventory integrity before preparing integration");
@@ -31,6 +83,9 @@ export async function preparePlantIntegration(root: string) {
       ),
     ),
   );
+  const dependencies = records(manifest.dependencies).map((row) => ({
+    path: field(row, "path"),
+  }));
   const knownSources = new Set(
     records(manifest.dependencies)
       .filter((row) => row.role === "source")
@@ -38,9 +93,39 @@ export async function preparePlantIntegration(root: string) {
   );
   const mappings: RecordValue[] = [];
   const sources: RecordValue[] = [];
-  for (const pin of inventory.packets) {
+  const pins: { id: string; revision: number; path: string; sha256: string }[] =
+    [...inventory.packets];
+  if (includeEarlier) {
+    const directory = "data/curation/plant-review-packets";
+    for (const pin of inventory.packets) {
+      for (const name of (
+        await readdir(resolve(root, directory, pin.id))
+      ).sort()) {
+        if (
+          !/^r[1-9][0-9]*$/.test(name) ||
+          Number(name.slice(1)) >= pin.revision
+        )
+          continue;
+        const path = `${directory}/${pin.id}/${name}/packet.json`;
+        pins.push({
+          id: pin.id,
+          revision: Number(name.slice(1)),
+          path,
+          sha256: sha256(await readFile(await containedPath(root, path))),
+        });
+      }
+    }
+  }
+  for (const pin of pins) {
     const packet = object(
       JSON.parse(await readFile(await containedPath(root, pin.path), "utf8")),
+    );
+    if (packet.id !== pin.id || packet.revision !== pin.revision)
+      throw new Error("Packet identity differs from pin: " + pin.path);
+    assertSchema(
+      { validate },
+      "urn:hortinis:plants:schema:curation:v1:plant-review-proposal",
+      packet,
     );
     const claims = records(packet.claims);
     for (const scope of records(packet.scopes)) {
@@ -107,7 +192,28 @@ export async function preparePlantIntegration(root: string) {
         knownSources.has(String(evidence.sourceId))
       )
         continue;
-      const alias = `${pin.id}:${evidenceId}`;
+      const existing = await findSupplementalPackage(
+        root,
+        dependencies,
+        pin.id,
+        pin.revision,
+        pin.sha256,
+        evidenceId,
+      );
+      if (existing) continue;
+      const [, legacyPrefix] = supplementalPackagePrefixes(
+        pin.id,
+        pin.revision,
+        pin.sha256,
+        evidenceId,
+      );
+      const legacyOccupied = dependencies.some(
+        (row) => row.path === legacyPrefix + "source.json",
+      );
+      const alias =
+        pin.revision === 1 && !legacyOccupied
+          ? `${pin.id}:${evidenceId}`
+          : `${pin.id}:${evidenceId}:r${pin.revision}:${pin.sha256}`;
       const sourceId = mintStableId(
         "plant-integration-preparation",
         "sources",
@@ -234,6 +340,7 @@ export async function preparePlantIntegration(root: string) {
   return {
     formatVersion: "1.0.0",
     status: "in progress",
+    ...(includeEarlier ? { includeEarlier: true } : {}),
     inventoryFingerprint: inventory.inputFingerprint,
     mappings,
     sources,
@@ -243,22 +350,33 @@ export async function preparePlantIntegration(root: string) {
 if (process.argv[1] === import.meta.filename) {
   try {
     const args = process.argv.slice(2).filter((arg) => arg !== "--");
-    if (args.length !== 1 || !["--write", "--check"].includes(args[0]!))
-      throw new Error("Use --write or --check");
-    const root = dataRoot(process.cwd());
-    const result = await preparePlantIntegration(root);
-    const directory = resolve(root, "data/curation/plant-integration");
-    const text = await format(JSON.stringify(result), { parser: "json" });
-    if (args[0] === "--write") {
-      await mkdir(directory, { recursive: true });
-      await writeFile(resolve(directory, "preparation.json"), text);
-    } else if (
-      (await readFile(resolve(directory, "preparation.json"), "utf8")) !== text
+    if (
+      args.length !== 1 ||
+      !["--write", "--check", "--revisions"].includes(args[0]!)
     )
-      throw new Error("Preparation is stale; regenerate before use");
-    console.log(
-      `${result.mappings.length} packet-qualified scope mappings; ${result.sources.length} schema-validated source admission packages. No active claims applied.`,
+      throw new Error("Use --write, --check or --revisions");
+    const root = dataRoot(process.cwd());
+    const result = await preparePlantIntegration(
+      root,
+      args[0] === "--revisions",
     );
+    if (args[0] === "--revisions") {
+      console.log(JSON.stringify(result));
+    } else {
+      const directory = resolve(root, "data/curation/plant-integration");
+      const text = await format(JSON.stringify(result), { parser: "json" });
+      if (args[0] === "--write") {
+        await mkdir(directory, { recursive: true });
+        await writeFile(resolve(directory, "preparation.json"), text);
+      } else if (
+        (await readFile(resolve(directory, "preparation.json"), "utf8")) !==
+        text
+      )
+        throw new Error("Preparation is stale; regenerate before use");
+      console.log(
+        `${result.mappings.length} packet-qualified scope mappings; ${result.sources.length} schema-validated source admission packages. No active claims applied.`,
+      );
+    }
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;

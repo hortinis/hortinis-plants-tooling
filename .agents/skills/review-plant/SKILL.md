@@ -1,6 +1,6 @@
 ---
 name: review-plant
-description: Review a Hortinis catalog plant for curator approval, including claims and discovery, or review yield and planting spacing for an assigned edible crop group using one packet per plant.
+description: Review a Hortinis catalog plant for curator approval, including claims, discovery and quantitative temperature and growing guidance, or review yield and planting spacing for an assigned edible crop group using one packet per plant.
 ---
 
 # Review one plant
@@ -15,6 +15,13 @@ For an assigned group in the edible yield and spacing plan, follow the
 [yield and spacing reference](references/yield-and-spacing.md). Review the
 assigned plants one at a time and prepare a separate curator approval summary
 for each. Use the focused follow-up workflow for previously reviewed plants.
+
+## Quantitative growing guidance
+
+For a full review or a focused temperature or growing-step assignment, follow
+the [quantitative growing guidance reference](references/quantitative-growing-guidance.md).
+Search for the quantities used in each applicable route and stage, map them to
+catalog fields, and report evidence gaps in the same curator summary.
 
 ## Catalog discovery
 

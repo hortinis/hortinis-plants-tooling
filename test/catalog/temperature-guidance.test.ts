@@ -177,6 +177,55 @@ describe("frost and growing-temperature guidance", () => {
     ).toMatchObject({ applicabilityPath: ["Spanish-type onion"] });
   });
 
+  it("validates typed protection actions and measurement depth", () => {
+    const observation = {
+      role: "action",
+      action: "mulch",
+      medium: "soil",
+      timeBasis: "sustained",
+      guidance: "Apply mulch under the source conditions.",
+      quantity: { amount: 30, unit: "Cel" },
+      comparison: "above",
+      measurementDepth: { amount: 5, unit: "cm" },
+      duration: {
+        kind: "exposure",
+        comparison: "at-least",
+        amount: 2,
+        unit: "h",
+      },
+    };
+    const guidance = (observation: object) => ({
+      evaluation: "observation-dependent",
+      observations: [observation],
+    });
+    expect(validate(schema, guidance(observation)).valid).toBe(true);
+    expect(
+      validate(
+        schema,
+        guidance({
+          ...observation,
+          action: "shade",
+          shadeClothPercent: 30,
+        }),
+      ).valid,
+    ).toBe(true);
+    expect(
+      validate(
+        schema,
+        guidance({
+          ...observation,
+          shadeClothPercent: 30,
+        }),
+      ).valid,
+    ).toBe(false);
+    expect(
+      validate(schema, guidance({ ...observation, medium: "air" })).valid,
+    ).toBe(false);
+    expect(
+      validate(schema, guidance({ ...observation, role: "survival" })).valid,
+    ).toBe(false);
+  });
+
   it("retains air, soil and unknown media with exact roles and source units", () => {
     const all = projected.flatMap((fact) =>
       records(object(fact.value).observations),

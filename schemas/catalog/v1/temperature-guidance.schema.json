@@ -57,6 +57,26 @@
           "comparison": {
             "enum": ["above", "below", "at-least", "at-most", "reported"]
           },
+          "measurementDepth": {
+            "$ref": "urn:hortinis:plants:schema:v1:establishment-guidance#/$defs/quantity",
+            "type": "object",
+            "properties": { "unit": { "enum": ["cm", "m", "in", "ft"] } }
+          },
+          "action": {
+            "enum": [
+              "cover",
+              "shade",
+              "mulch",
+              "move-to-shelter",
+              "irrigate",
+              "ventilate"
+            ]
+          },
+          "shadeClothPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
           "sourceClass": {
             "type": "object",
             "additionalProperties": false,
@@ -90,7 +110,15 @@
             "required": ["kind", "comparison", "unit"],
             "properties": {
               "kind": { "enum": ["exposure", "time-to-event"] },
-              "comparison": { "enum": ["less-than", "at-most", "reported"] },
+              "comparison": {
+                "enum": [
+                  "less-than",
+                  "at-most",
+                  "more-than",
+                  "at-least",
+                  "reported"
+                ]
+              },
               "unit": { "enum": ["min", "h", "d", "wk"] },
               "amount": { "type": "number", "exclusiveMinimum": 0 },
               "minimum": { "type": "number", "exclusiveMinimum": 0 },
@@ -134,9 +162,33 @@
         },
         "dependentRequired": {
           "quantity": ["comparison"],
-          "comparison": ["quantity"]
+          "comparison": ["quantity"],
+          "measurementDepth": ["quantity"],
+          "shadeClothPercent": ["action"]
         },
         "allOf": [
+          {
+            "if": { "required": ["action"], "properties": { "action": true } },
+            "then": { "properties": { "role": { "const": "action" } } }
+          },
+          {
+            "if": {
+              "required": ["shadeClothPercent"],
+              "properties": { "shadeClothPercent": true }
+            },
+            "then": { "properties": { "action": { "const": "shade" } } }
+          },
+          {
+            "if": {
+              "required": ["measurementDepth"],
+              "properties": { "measurementDepth": true }
+            },
+            "then": {
+              "properties": {
+                "medium": { "enum": ["soil", "substrate", "water"] }
+              }
+            }
+          },
           {
             "if": {
               "properties": { "role": { "const": "source-classification" } }

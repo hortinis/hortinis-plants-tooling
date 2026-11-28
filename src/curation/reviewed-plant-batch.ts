@@ -10,6 +10,7 @@ import {
 import { saintEtienneBaselineInput } from "./saint-etienne-calendar.js";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { discoveryCommand } from "./discovery-admission.js";
 import { dataRoot } from "../repository-paths.js";
 import { format } from "prettier";
 import { validate } from "../schema/validation-api.js";
@@ -1979,7 +1980,18 @@ if (process.argv[1] === import.meta.filename) {
     const [option, approvalFile, ...extra] = process.argv
       .slice(2)
       .filter((arg) => arg !== "--");
-    if (
+    if (option === "--discovery") {
+      console.log(
+        JSON.stringify(
+          await discoveryCommand(
+            root,
+            [approvalFile, ...extra].filter(
+              (arg): arg is string => arg !== undefined,
+            ),
+          ),
+        ),
+      );
+    } else if (
       (option === "--apply-resolved" || option === "--rehearse-resolved") &&
       approvalFile &&
       !extra.length
