@@ -288,7 +288,9 @@ describe("planting and establishment admission", () => {
       ],
     };
     const base = projected[0]!;
-    const { status: _status, ...authored } = base;
+    const authored = Object.fromEntries(
+      Object.entries(base).filter(([key]) => key !== "status"),
+    );
     const id = "test-quantitative-establishment";
     const candidate = (value: unknown) => ({
       ...dataset,
