@@ -536,7 +536,7 @@ export function renderConsolidation(report: PlantReviewConsolidation): string {
     "",
     "- Status: in progress",
     `- Input fingerprint: \`${report.inputFingerprint}\``,
-    "- Regenerate: `pnpm curate:consolidate -- --write`; verify: `pnpm curate:consolidate -- --check`.",
+    "- From the tooling checkout, regenerate: `pnpm curate:consolidate --data-root ../hortinis-plants --write`; verify: `pnpm curate:consolidate --data-root ../hortinis-plants --check`.",
     "",
     "This is a review inventory, not catalog admission or release approval. It covers every latest packet, including ornamentals, perennials, cover crops, growing types and cultivar comparisons. Packet counts are not unique catalog-subject counts. Older revisions remain preserved.",
     "",
