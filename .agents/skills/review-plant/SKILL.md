@@ -9,6 +9,13 @@ Locate the Hortinis tooling and data checkouts. In the tooling checkout at the r
 
 Work autonomously through all eight coverage domains for the assigned plant. Use existing pinned records and targeted source research; decide routine alternatives and preserve uncertainty. Ask only for indispensable clarification, while continuing independent work. Never convert recommendations into curator approvals. Do not launch other sessions or subagents unless explicitly authorized.
 
+## Quantitative growing guidance
+
+For a full review or a focused temperature or growing-step assignment, follow
+the [quantitative growing guidance reference](references/quantitative-growing-guidance.md).
+Search for the quantities used in each applicable route and stage, map them to
+catalog fields, and report evidence gaps in the same curator summary.
+
 ## Catalog discovery
 
 For every new plant review, follow the [discovery workflow](references/discovery.md)

@@ -24,6 +24,11 @@ production guides describe frost sensitivity in words and keep any numerical gro
 its own role. Flower damage, yield effects and survival of floral tissue are separate responses.
 Where a publisher gives parallel units, the text identifies their relationship. Where the source
 expresses only a qualitative condition, the observation has no temperature quantity.
+Preserve a stated `measurementDepth` for soil, substrate or water temperatures.
+An observation with role `action` can carry a typed protection or mitigation
+`action` and a source-stated temperature condition. A shade action can carry the
+source’s shade-cloth rating as `shadeClothPercent`. An exposure duration can
+express lower as well as upper bounds.
 
 All current values are `observation-dependent`. Numeric claims and descriptive actions retain their
 original scope and conditions. A consumer can display them or filter by role, subject or context.

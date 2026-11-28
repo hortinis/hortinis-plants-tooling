@@ -253,6 +253,98 @@ describe("planting and establishment admission", () => {
     });
   });
 
+  it("preserves joint temperature conditions and step duration in the consumer fact", () => {
+    const value = {
+      evaluation: "observation-dependent",
+      series: [
+        {
+          steps: [
+            {
+              action: "harden",
+              material: "seedling",
+              duration: { amount: 7, unit: "d" },
+            },
+            {
+              action: "transplant",
+              material: "seedling",
+              allOfTemperatureConditions: [
+                {
+                  medium: "soil",
+                  operator: "at-least",
+                  quantity: { amount: 16, unit: "Cel" },
+                  measurementDepth: { amount: 10, unit: "cm" },
+                },
+                {
+                  medium: "air",
+                  operator: "above",
+                  quantity: { amount: 12, unit: "Cel" },
+                  timeBasis: "nighttime",
+                  observationPeriod: { amount: 3, unit: "d" },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const base = projected[0]!;
+    const { status: _status, ...authored } = base;
+    const id = "test-quantitative-establishment";
+    const candidate = (value: unknown) => ({
+      ...dataset,
+      assertions: [...dataset.assertions, { ...authored, id, value }],
+    });
+    expect(validate(schema, value).valid).toBe(true);
+    expect(
+      projectEstablishmentGuidance(candidate(value), "authoring").find(
+        (fact) => fact.id === id,
+      ),
+    ).toEqual({
+      ...base,
+      id,
+      value,
+    });
+
+    const steps = value.series[0]!.steps;
+    const condition = steps[1]!.allOfTemperatureConditions![0]!;
+    expect(
+      validate(schema, {
+        ...value,
+        series: [
+          {
+            steps: [
+              {
+                ...steps[1],
+                allOfTemperatureConditions: [
+                  { ...condition, operator: "between" },
+                ],
+              },
+            ],
+          },
+        ],
+      }).valid,
+    ).toBe(false);
+
+    const reversed = {
+      ...value,
+      series: [
+        {
+          steps: [
+            { ...steps[0], duration: { minimum: 8, maximum: 7, unit: "d" } },
+          ],
+        },
+      ],
+    };
+    expect(validateValidationDataset(candidate(reversed))).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          code: "INVALID_VALUE_RANGE",
+          recordId: id,
+        }),
+      ]),
+    );
+  });
+
   it("keeps source geography and growing-type qualifiers out of automatic local rules", () => {
     const winterRadish = fact("Winter sowing");
     expect(object(winterRadish.value).applicabilityPath).toEqual([

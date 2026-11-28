@@ -42,7 +42,14 @@ and `good-germination` are source observations. `decay-risk` identifies the
 reported risk boundary, with direction and context supplied in the guidance.
 The same step holds a reported germination duration, its paired temperature
 and any conditions. A planting threshold can carry the measurement depth.
-Qualitative conditions remain text. Source differences in numeric thresholds
-are retained as separate observations.
+A step can also carry its own `duration`, for example the time spent hardening off.
+`timing.interval` expresses distance from an anchor, and `germinationDuration`
+remains paired with the singular `temperature` observation.
+
+Use `allOfTemperatureConditions` for independent numeric requirements that must
+hold together on the same step. Specify each comparison and measurement medium
+and preserve any stated measurement depth, time basis and observation period.
+Use separate series for alternative routes. Qualitative conditions remain text.
+Source differences in numeric thresholds are retained as separate observations.
 
 See the [batch decisions](https://github.com/hortinis/hortinis-plants/blob/HEAD/data/curation/plant-integration/reviewed-plant-establishment-decisions.md) for the exact source interpretations.
