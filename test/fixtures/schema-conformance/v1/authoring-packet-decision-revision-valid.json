@@ -1,0 +1,65 @@
+{
+  "id": "packet-decision-revision-fixture",
+  "transactionId": "revision-fixture",
+  "draftManifestSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "kind": "issue",
+  "source": {
+    "packetId": "packet-fixture",
+    "packetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "sourceRecordKey": {
+      "source": {
+        "sourceId": "source_grow_edible_plant_database",
+        "sourceManifestId": "source_manifest_grow_epd_2020",
+        "sourceReleaseId": "doi:10.15132/10000157"
+      },
+      "recordId": "1"
+    }
+  },
+  "reviewId": "review-fixture",
+  "disposition": "defer",
+  "reason": "Explicit fixture issue",
+  "records": [
+    {
+      "collection": "curation-issues",
+      "id": "issue-fixture",
+      "value": {
+        "id": "issue-fixture",
+        "kind": "unresolved-mapping",
+        "status": "open",
+        "affectedRecordIds": ["packet-fixture"],
+        "reason": "Clarified fixture issue"
+      },
+      "previousValue": {
+        "id": "issue-fixture",
+        "kind": "unresolved-mapping",
+        "status": "open",
+        "affectedRecordIds": ["packet-fixture"],
+        "reason": "Explicit fixture issue"
+      },
+      "previousValueSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    }
+  ],
+  "candidateSnapshots": [],
+  "comparisonSnapshots": [],
+  "sourceRecordSnapshot": {
+    "sourceRecordKey": {
+      "source": {
+        "sourceId": "source_grow_edible_plant_database",
+        "sourceManifestId": "source_manifest_grow_epd_2020",
+        "sourceReleaseId": "doi:10.15132/10000157"
+      },
+      "recordId": "1"
+    }
+  },
+  "dependencies": [],
+  "rightsEvidence": {},
+  "supersedesDecisionId": "packet-decision-fixture",
+  "revision": {
+    "reviewId": "review-revision-fixture",
+    "approval": {
+      "path": "data/curation/approvals/revision-fixture.json",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "reason": "Clarify the issue"
+  }
+}

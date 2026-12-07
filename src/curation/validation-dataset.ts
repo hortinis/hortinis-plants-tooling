@@ -382,6 +382,32 @@ export function validateValidationDataset(
         recordId: id,
         message: `Packet disposition ${id} requires an accepted content review`,
       });
+    if (record.revision !== undefined)
+      checkRecordRevisionDecision(record, get, issues);
+  }
+  for (const review of dataset.reviews) {
+    const history = asRecord(review.recordRevisions);
+    if (history === undefined) continue;
+    const id = recordId(review);
+    for (const value of Array.isArray(history.records) ? history.records : []) {
+      const entry = asRecord(value);
+      const targetId = stringField(entry, "id");
+      if (targetId === undefined || !globalIds.has(targetId))
+        issues.push({
+          code: "MISSING_REFERENCE",
+          recordId: id,
+          message: `Record revision history references missing record ${targetId ?? "<missing>"}`,
+        });
+      if (
+        asRecord(entry?.previousValue)?.id !== targetId ||
+        entry?.previousValueSha256 !== contentDigest(entry?.previousValue)
+      )
+        issues.push({
+          code: "INVALID_SOURCE_DECISION",
+          recordId: id,
+          message: `Record revision history has an inconsistent previous value for ${targetId ?? "<missing>"}`,
+        });
+    }
   }
 
   for (const record of dataset.localizedNames ?? []) {
@@ -1469,6 +1495,95 @@ function checkContentReview(
 ): void {
   const reviewId = stringField(record, "reviewId");
   if (reviewId !== undefined) checkReview(reviewId, "content", id, get, issues);
+}
+
+/** Frozen packet evidence that a record revision carries unchanged from its predecessor. */
+export const revisionCarriedDecisionFields = [
+  "draftManifestSha256",
+  "kind",
+  "source",
+  "reviewId",
+  "disposition",
+  "reason",
+  "candidateSnapshots",
+  "comparisonSnapshots",
+  "sourceRecordSnapshot",
+  "dependencies",
+  "rightsEvidence",
+] as const;
+
+/**
+ * A revision successor keeps the predecessor's frozen evidence and record set. Each
+ * changed entry records the predecessor value and its digest; unchanged entries are
+ * byte-identical. The predecessor remains as readable history.
+ */
+function checkRecordRevisionDecision(
+  record: DatasetRecord,
+  get: (kind: string, id: string) => DatasetRecord | undefined,
+  issues: DatasetValidationIssue[],
+): void {
+  const id = recordId(record);
+  const fail = (message: string) =>
+    issues.push({ code: "INVALID_SOURCE_DECISION", recordId: id, message });
+  const revision = asRecord(record.revision);
+  checkReview(stringField(revision, "reviewId"), "content", id, get, issues);
+  const review = get("reviews", stringField(revision, "reviewId") ?? "");
+  if (review !== undefined && review.status !== "accepted")
+    fail(`Record revision ${id} requires an accepted content review`);
+  const predecessor = get(
+    "packetDecisions",
+    stringField(record, "supersedesDecisionId") ?? "",
+  );
+  if (predecessor === undefined) {
+    fail(`Record revision ${id} must supersede an existing packet decision`);
+    return;
+  }
+  for (const key of revisionCarriedDecisionFields)
+    if (contentDigest(record[key]) !== contentDigest(predecessor[key]))
+      fail(`Record revision ${id} changes frozen packet evidence: ${key}`);
+  const entries = Array.isArray(record.records) ? record.records : [];
+  const previous = Array.isArray(predecessor.records)
+    ? predecessor.records
+    : [];
+  if (
+    entries.length !== previous.length ||
+    entries.some((value, index) => {
+      const entry = asRecord(value);
+      const before = asRecord(previous[index]);
+      return (
+        entry?.collection !== before?.collection || entry?.id !== before?.id
+      );
+    })
+  ) {
+    fail(`Record revision ${id} must keep the predecessor's record set`);
+    return;
+  }
+  let revised = 0;
+  entries.forEach((value, index) => {
+    const entry = asRecord(value)!;
+    const before = asRecord(asRecord(previous[index])?.value);
+    if (entry.previousValue === undefined) {
+      if (entry.previousValueSha256 !== undefined)
+        fail(`Record revision ${id} has a digest without a previous value`);
+      if (contentDigest(entry.value) !== contentDigest(before))
+        fail(
+          `Record revision ${id} changes ${String(entry.id)} without recording its previous value`,
+        );
+      return;
+    }
+    revised += 1;
+    if (contentDigest(entry.previousValue) !== contentDigest(before))
+      fail(
+        `Record revision ${id} previous value of ${String(entry.id)} differs from the superseded decision`,
+      );
+    if (entry.previousValueSha256 !== contentDigest(entry.previousValue))
+      fail(
+        `Record revision ${id} previous value digest of ${String(entry.id)} is incorrect`,
+      );
+    if (contentDigest(entry.value) === contentDigest(entry.previousValue))
+      fail(`Record revision ${id} does not change ${String(entry.id)}`);
+  });
+  if (revised === 0) fail(`Record revision ${id} revises no record`);
 }
 
 function checkReview(

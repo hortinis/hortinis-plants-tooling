@@ -337,6 +337,24 @@
       }
     },
     {
+      "id": "catalog-review-record-revisions-valid",
+      "schemaId": "urn:hortinis:plants:schema:v1:review",
+      "fixture": "catalog-review-record-revisions-valid.json",
+      "expected": { "valid": true }
+    },
+    {
+      "id": "catalog-review-record-revisions-rights",
+      "schemaId": "urn:hortinis:plants:schema:v1:review",
+      "fixture": "catalog-review-record-revisions-rights.json",
+      "expected": {
+        "valid": false,
+        "errors": [
+          { "instancePath": "", "keyword": "if" },
+          { "instancePath": "/purpose", "keyword": "const" }
+        ]
+      }
+    },
+    {
       "id": "catalog-evidence-reference-valid",
       "schemaId": "urn:hortinis:plants:schema:v1:evidence-reference",
       "fixture": "catalog-evidence-reference-valid.json",
@@ -1356,6 +1374,21 @@
       }
     },
     {
+      "id": "curation-record-revision-input-valid",
+      "schemaId": "urn:hortinis:plants:schema:curation:v1:record-revision-input",
+      "fixture": "curation-record-revision-input-valid.json",
+      "expected": { "valid": true }
+    },
+    {
+      "id": "curation-record-revision-input-missing-approval",
+      "schemaId": "urn:hortinis:plants:schema:curation:v1:record-revision-input",
+      "fixture": "curation-record-revision-input-missing-approval.json",
+      "expected": {
+        "valid": false,
+        "errors": [{ "instancePath": "", "keyword": "required" }]
+      }
+    },
+    {
       "id": "authoring-packet-decision-valid",
       "schemaId": "urn:hortinis:plants:schema:authoring:v1:packet-decision",
       "fixture": "authoring-packet-decision-valid.json",
@@ -1374,6 +1407,24 @@
             "instancePath": "",
             "keyword": "required"
           }
+        ]
+      }
+    },
+    {
+      "id": "authoring-packet-decision-revision-valid",
+      "schemaId": "urn:hortinis:plants:schema:authoring:v1:packet-decision",
+      "fixture": "authoring-packet-decision-revision-valid.json",
+      "expected": { "valid": true }
+    },
+    {
+      "id": "authoring-packet-decision-revision-unsuperseded",
+      "schemaId": "urn:hortinis:plants:schema:authoring:v1:packet-decision",
+      "fixture": "authoring-packet-decision-revision-unsuperseded.json",
+      "expected": {
+        "valid": false,
+        "errors": [
+          { "instancePath": "", "keyword": "if" },
+          { "instancePath": "", "keyword": "required" }
         ]
       }
     },

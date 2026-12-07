@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "transactionId": "revision-fixture",
+  "baseDatasetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "review": {
+    "id": "review-revision-fixture",
+    "purpose": "content",
+    "status": "accepted",
+    "reviewedAt": "2026-12-07T00:00:00Z",
+    "reviewerId": "curator-fixture",
+    "notes": "Curator approved the record correction."
+  },
+  "reason": "Complete the record from its pinned source",
+  "revisions": [
+    {
+      "collection": "taxa",
+      "id": "taxon-fixture",
+      "previousValueSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "value": {
+        "id": "taxon-fixture",
+        "scientificName": "Solanum lycopersicum",
+        "taxonRank": "species",
+        "status": "active",
+        "evidenceReferenceIds": ["evidence-fixture"]
+      },
+      "reason": "Record the WFO rank"
+    }
+  ]
+}

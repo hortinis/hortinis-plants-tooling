@@ -6,6 +6,17 @@ import {
   contentDigest,
 } from "../../src/curation/curation-artifacts.js";
 import { generateIntegratedReviewPackets } from "../../src/curation/integrated-review-packets.js";
+import {
+  field,
+  object,
+  records,
+} from "../../src/curation/curation-artifacts.js";
+import type {
+  IntegratedDecisionInput,
+  IntegratedDecisionOperation,
+} from "../../src/curation/curation-apply.js";
+import { authoringFingerprint } from "../../src/curation/decision-transaction.js";
+import { readIntegratedReviewDraft } from "../../src/curation/integrated-review-reader.js";
 import { getCompiledValidationApi } from "./compiled-validation-api.js";
 
 type RecordValue = Record<string, unknown>;
@@ -401,4 +412,102 @@ export async function authorReviewedIdentity(
     );
   await generateIntegratedReviewPackets(value.generatorOptions);
   return crosswalk;
+}
+
+/** An integrated fixture with its first explicit manifest transition and issue operation. */
+export async function createIntegratedApplyFixture() {
+  const value = await createIntegratedFixture();
+  const manifest = object(
+    JSON.parse(
+      await readFile(join(value.dataset, "dataset-manifest.json"), "utf8"),
+    ),
+  );
+  const dependencies = [...records(manifest.dependencies)];
+  for (const kind of ["cropgraph", "taxref"])
+    for (const [role, filename] of [
+      ["source-manifest", "source-manifest.json"],
+      ["source", "source.json"],
+      ["licence", "licence.json"],
+    ]) {
+      const path = `data/sources/${kind}/${filename}`;
+      const bytes = await readFile(join(dataRoot(), path));
+      const record = object(JSON.parse(bytes.toString()));
+      if (!dependencies.some((row) => row.id === record.id))
+        dependencies.push({
+          role,
+          id: record.id,
+          path,
+          format: "json",
+          schemaId: `urn:hortinis:plants:schema:v1:${role}`,
+          sha256: digest(bytes),
+          authority: "tracked-source-metadata",
+        });
+    }
+  const draft = await readIntegratedReviewDraft({
+    directory: value.drafts,
+    validationApi: value.options.validationApi,
+  });
+  const packet = draft.packets.find((row) => row.sourceKind === "grow")!;
+  const review = {
+    id: "review-apply",
+    purpose: "content",
+    status: "accepted",
+    reviewedAt: "2026-10-02T00:00:00Z",
+    reviewerId: "reviewer-fixture",
+  };
+  const source = {
+    packetId: packet.id,
+    packetSha256: packet.contentSha256,
+    sourceRecordKey: packet.sourceRecordKey,
+  };
+  const operation: IntegratedDecisionOperation = {
+    kind: "issue",
+    source,
+    mintAlias: "issue-operation",
+    reviewId: review.id,
+    disposition: "defer",
+    reason: "Explicit unresolved issue",
+    records: [
+      { collection: "reviews", value: review },
+      {
+        collection: "curation-issues",
+        value: {
+          id: "issue-apply",
+          kind: "unresolved-mapping",
+          status: "open",
+          affectedRecordIds: [packet.id],
+          reason: "Explicit unresolved issue",
+        },
+      },
+    ],
+  };
+  const input: IntegratedDecisionInput = {
+    schemaVersion: "1.0.0",
+    transactionId: "transaction-integrated",
+    draftManifestSha256: draft.manifestSha256,
+    baseDatasetSha256: await authoringFingerprint(
+      value.dataset,
+      records(manifest.collections).map((row) => ({
+        path: field(row, "path"),
+      })),
+    ),
+    datasetManifest: {
+      ...manifest,
+      dependencies,
+      scope: "Explicit four-source fixture scope",
+      reviewDraftCommand: "pnpm curate:drafts",
+      collections: [
+        ...records(manifest.collections),
+        {
+          role: "packet-decisions",
+          path: "packet-decisions.jsonl",
+          format: "jsonl",
+          schemaId: "urn:hortinis:plants:schema:authoring:v1:packet-decision",
+          authority: "curator-authored",
+        },
+      ],
+    },
+    operations: [operation],
+  };
+  return { ...value, manifest, draft, packet, input, operation, review };
 }

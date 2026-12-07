@@ -72,6 +72,23 @@
     "supersedesDecisionId": {
       "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/stableIdentifier"
     },
+    "revision": {
+      "description": "A reviewed record revision. The decision supersedes the decision that pinned the records and carries its frozen evidence unchanged.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reviewId", "approval", "reason"],
+      "properties": {
+        "reviewId": {
+          "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/stableIdentifier"
+        },
+        "approval": {
+          "$ref": "urn:hortinis:plants:schema:v1:review#/$defs/approvalReference"
+        },
+        "reason": {
+          "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
+        }
+      }
+    },
     "id": {
       "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/stableIdentifier"
     },
@@ -99,6 +116,9 @@
           },
           "previousValue": {
             "type": "object"
+          },
+          "previousValueSha256": {
+            "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/sha256"
           }
         }
       }
@@ -130,5 +150,10 @@
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:hortinis:plants:schema:authoring:v1:packet-decision",
-  "title": "Immutable reviewed packet disposition and authored record history"
+  "title": "Immutable reviewed packet disposition and authored record history",
+  "if": { "required": ["revision"], "properties": { "revision": true } },
+  "then": {
+    "required": ["supersedesDecisionId"],
+    "properties": { "supersedesDecisionId": true }
+  }
 }

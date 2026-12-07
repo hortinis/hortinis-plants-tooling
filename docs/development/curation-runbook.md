@@ -153,6 +153,90 @@ fail with actionable missing-input diagnostics. Restore verified local inputs
 before the full rehearsal. Fixture tests provide this isolation even on a machine
 that already has local archives.
 
+## Revise validated records
+
+A later tooling version can update any validated authored record. A correction
+is a new reviewed decision that keeps the earlier value. It never rewrites
+frozen history, and frozen history never blocks it. Record IDs never change, so
+records that cite a revised record stay valid.
+
+Prepare a proposal and save the curator approval in the data checkout first.
+Then write a revision input that conforms to
+`urn:hortinis:plants:schema:curation:v1:record-revision-input`:
+
+```json
+{
+  "schemaVersion": "1.0.0",
+  "transactionId": "<new transaction ID>",
+  "baseDatasetSha256": "<baseDatasetSha256 from curate:status>",
+  "review": {
+    "id": "<new content review ID>",
+    "purpose": "content",
+    "status": "accepted",
+    "reviewedAt": "<UTC timestamp>",
+    "reviewerId": "<curator>",
+    "notes": "<what was approved>"
+  },
+  "approval": {
+    "path": "<data-root-relative approval record>",
+    "sha256": "<its SHA-256>"
+  },
+  "reason": "<why the records change>",
+  "revisions": [
+    {
+      "collection": "<collection role>",
+      "id": "<existing record ID>",
+      "previousValueSha256": "<contentDigest of the current value>",
+      "value": { "id": "<same ID>", "...": "complete new value" },
+      "reason": "<why this record changes>"
+    }
+  ]
+}
+```
+
+```sh
+pnpm curate:revise -- --input revision.json --dry-run --json
+pnpm curate:revise -- --input revision.json --json
+```
+
+`previousValueSha256` is the same canonical content digest that `curate:apply`
+uses for replacements. `--dry-run` validates and fingerprints a staged copy and
+publishes nothing. It reports `approvalVerified: false` if the approval record
+does not exist yet. Without `--dry-run`, the approval record must exist with
+the pinned bytes, before staging and again before publication.
+
+The command does not read review drafts. It runs as one transaction with the
+same lock, staging, structural validation and recovery as `curate:apply`, and
+writes:
+
+- The revised records, under their existing IDs.
+- The new review, with a `recordRevisions` history of each record ID,
+  previous value and its digest, new value digest, reason and the approval
+  reference.
+- One successor packet decision for each current packet decision that pins a
+  revised record. The successor supersedes it and carries its draft pin, source,
+  candidate, comparison, source-record, dependency and rights snapshots, content
+  review, disposition and reason unchanged. Its `records` hold the current
+  values. Each revised entry adds `previousValue` and `previousValueSha256`.
+  Its `revision` block names the revision review, approval and reason.
+
+Validation compares authored records with the current decision only. The
+superseded decision stays in `packet-decisions.jsonl` byte for byte and remains
+visible in `curate:show`. Structural validation rejects a successor that changes
+the frozen evidence or record set, changes an entry without recording its
+previous value, or records a previous value that differs from its predecessor.
+Deep audit follows a successor back to its original decision. Coverage counts
+the successor as it counted the original.
+
+The command rejects a stale base fingerprint or previous digest, a missing
+record, a changed ID, an unchanged value, the reserved `packet-decisions`
+collection, a replayed transaction ID, an existing review ID, and a new value
+that fails its collection schema or dataset validation. A failure changes no
+dataset byte. A localized name's `subject`, `languageTag` and `value` are its
+identity: a different name needs a new record. `curate:revise` can change its
+other fields, such as `kind`, `preferred` and evidence. `curate:apply` still
+replaces only `preferred`.
+
 ## Recover failed or interrupted work
 
 Importer and draft failures leave the prior successful output in place. Correct

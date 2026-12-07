@@ -485,7 +485,7 @@ function auditRecordConnections(
     throw new Error("Packet decision has no qualified source record");
 }
 
-async function rejectSymlinks(directory: string): Promise<void> {
+export async function rejectSymlinks(directory: string): Promise<void> {
   if ((await lstat(directory)).isSymbolicLink())
     throw new Error("Apply does not permit symlinked dataset paths");
   for (const entry of await readdir(directory, { withFileTypes: true })) {

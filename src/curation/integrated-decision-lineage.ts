@@ -446,13 +446,24 @@ export function auditPacketDecisions(
   const snapshots = draft.packets.flatMap((packet) =>
     records(object(packet.authoredDecisions).packetDecisions ?? []),
   );
-  const superseded = new Set(
-    (dataset.packetDecisions ?? []).map((row) => row.supersedesDecisionId),
-  );
-  for (const decision of dataset.packetDecisions ?? []) {
+  const decisions = dataset.packetDecisions ?? [];
+  const superseded = new Set(decisions.map((row) => row.supersedesDecisionId));
+  const byId = new Map(decisions.map((row) => [row.id, row]));
+  for (const decision of decisions) {
     if (superseded.has(decision.id)) continue;
     if (snapshots.some((row) => same(row, decision))) continue;
-    auditPacketDecision(decision, dataset, draft);
+    // A record revision carries its original decision's frozen evidence unchanged
+    // (checked structurally). Its approval lineage is the original decision's.
+    let original: RecordValue = decision;
+    while (original.revision !== undefined) {
+      const predecessor = byId.get(String(original.supersedesDecisionId));
+      if (predecessor === undefined)
+        throw new Error("Record revision has no superseded packet decision");
+      original = predecessor;
+    }
+    if (original !== decision && snapshots.some((row) => same(row, original)))
+      continue;
+    auditPacketDecision(original, dataset, draft);
   }
 }
 

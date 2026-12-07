@@ -1,0 +1,31 @@
+{
+  "id": "review-revision-fixture",
+  "purpose": "content",
+  "status": "accepted",
+  "reviewedAt": "2026-12-07T00:00:00Z",
+  "reviewerId": "curator-fixture",
+  "notes": "Curator approved the record correction.",
+  "recordRevisions": {
+    "transactionId": "revision-fixture",
+    "approval": {
+      "path": "data/curation/approvals/revision-fixture.json",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "reason": "Complete the record from its pinned source",
+    "records": [
+      {
+        "collection": "taxa",
+        "id": "taxon-fixture",
+        "previousValueSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "previousValue": {
+          "id": "taxon-fixture",
+          "scientificName": "Solanum lycopersicum",
+          "status": "active",
+          "evidenceReferenceIds": ["evidence-fixture"]
+        },
+        "valueSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "reason": "Record the WFO rank"
+      }
+    ]
+  }
+}

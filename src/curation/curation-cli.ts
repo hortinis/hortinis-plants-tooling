@@ -19,14 +19,27 @@ import {
   type CurationOptions,
 } from "./curation-validation.js";
 import { field, records, readObject } from "./curation-artifacts.js";
+import {
+  reviseCurationRecords,
+  type RecordRevisionInput,
+} from "./record-revision.js";
 
-const commands = ["drafts", "lookup", "show", "status", "validate", "apply"];
+const commands = [
+  "drafts",
+  "lookup",
+  "show",
+  "status",
+  "validate",
+  "apply",
+  "revise",
+];
 const command = process.argv[2];
 const args = process.argv.slice(3).filter((argument) => argument !== "--");
 const common = ["dataset", "drafts", "scope", "json", "help"];
 const audit = ["deep", "run", "input", "source-directory", "cohort"];
 const allowed: Readonly<Record<string, readonly string[]>> = {
   apply: [...common, "input", "run", "resource", "source-directory", "cohort"],
+  revise: ["dataset", "json", "help", "input", "dry-run"],
   drafts: [...common, "run", "cohort", "output", "source-manifest"],
   lookup: [...common, "name", "id", "snapshot", "source-manifest"],
   show: [
@@ -71,7 +84,7 @@ function parseOptions(
     const name = argument.slice(2);
     if (!argument.startsWith("--") || !allowed.includes(name))
       throw new Error(`Unknown option ${argument}`);
-    const flag = ["json", "deep", "help"].includes(name);
+    const flag = ["json", "deep", "help", "dry-run"].includes(name);
     const value = flag ? "true" : args[++index];
     if (value === undefined || value.startsWith("--") || value.trim() === "")
       throw new Error(`${argument} requires a value`);
@@ -142,6 +155,16 @@ async function run(command: string, values: Map<string, string[]>) {
     if (!["grow", "cropgraph", "taxref"].includes(kind))
       throw new Error(`Unknown source-directory kind ${kind}`);
   const paths = curationPaths(options);
+  if (command === "revise") {
+    if (one("input") === undefined || values.get("input")!.length !== 1)
+      throw new Error("Exactly one --input revision file is required");
+    return reviseCurationRecords(
+      parseJsonStrict(
+        await readFile(resolve(one("input")!)),
+      ) as RecordRevisionInput,
+      { ...options, dryRun: values.has("dry-run") },
+    );
+  }
   if (command === "apply") {
     if (one("input") === undefined || values.get("input")!.length !== 1)
       throw new Error("Exactly one --input decision file is required");
@@ -265,7 +288,19 @@ async function run(command: string, values: Map<string, string[]>) {
 }
 
 function print(command: string, result: Awaited<ReturnType<typeof run>>): void {
-  if (command === "apply") {
+  if (command === "revise") {
+    const value = result as Awaited<ReturnType<typeof reviseCurationRecords>>;
+    console.log(
+      `${value.dryRun ? "Validated staged" : "Applied"} revision ${value.transactionId}: ${value.revised} records revised; ${value.decisions.length} packet decisions superseded.`,
+    );
+    console.log(
+      `Authoring dataset fingerprint: ${value.baseDatasetSha256} -> ${value.datasetSha256}${value.dryRun ? " (staged, not published)" : ""}`,
+    );
+    if (!value.approvalVerified)
+      console.log("Approval record not found; required before applying.");
+    if (value.retainedBackup !== undefined)
+      console.log(`Committed; retained backup: ${value.retainedBackup}`);
+  } else if (command === "apply") {
     const value = result as Awaited<ReturnType<typeof applyCurationDecision>>;
     console.log(
       `Applied ${value.transactionId}: ${value.created} created, ${value.unchanged} unchanged, ${value.replaced} replaced; ${value.decisions} reviewed dispositions.`,

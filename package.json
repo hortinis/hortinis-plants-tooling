@@ -40,6 +40,7 @@
     "curate:grow-wfo:show": "pnpm build && node scripts/run.mjs dist/curation/grow-wfo-show-cli.js",
     "curate:grow-wfo:apply": "pnpm build && node scripts/run.mjs dist/curation/grow-wfo-apply-cli.js",
     "curate:apply": "pnpm build && node scripts/run.mjs dist/curation/curation-cli.js apply",
+    "curate:revise": "pnpm build && node scripts/run.mjs dist/curation/curation-cli.js revise",
     "curate:prepare-integration": "pnpm build && node scripts/run.mjs dist/curation/prepare-plant-integration.js",
     "curate:admit-sources": "pnpm build && node scripts/run.mjs dist/curation/supplemental-source-admission.js",
     "curate:admit-assertion": "pnpm build && node scripts/run.mjs dist/curation/supplemental-assertion-admission.js",

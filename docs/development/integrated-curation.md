@@ -192,6 +192,8 @@ Existing records cannot be overwritten with different content, except for explic
 and localized-name preference changes. Those require `previousValueSha256`, the canonical content digest
 of the existing value. Localized-name replacement changes only `preferred`; changed names require new IDs.
 The packet decision records the previous value, preserving the history of these replacements.
+To correct any other validated record, use the reviewed revision path, `pnpm curate:revise`, described in
+the [runbook](curation-runbook.md#revise-validated-records).
 
 The original authoring snapshot and all source inputs are validated before staging. The complete prospective
 dataset receives structural, baseline, reference, review, supersession and frozen-candidate lineage checks,

@@ -153,6 +153,8 @@ export async function runDecisionTransaction(options: {
   readonly validateStage: (directory: string) => Promise<void>;
   readonly beforePublish?: () => Promise<void>;
   readonly fingerprint: (directory: string) => Promise<string>;
+  /** Validate and fingerprint the staged dataset, then discard it unpublished. */
+  readonly dryRun?: boolean;
 }): Promise<{
   readonly datasetSha256: string;
   readonly retainedBackup?: string;
@@ -177,6 +179,7 @@ export async function runDecisionTransaction(options: {
     await options.validateStage(stage);
     const datasetSha256 = await options.fingerprint(stage);
     await options.onPhase?.("validated");
+    if (options.dryRun === true) return { datasetSha256 };
     await options.beforePublish?.();
     const retainedBackup = await publishDirectory(
       stage,

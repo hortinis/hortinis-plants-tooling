@@ -30,6 +30,55 @@
         "delegationText": { "type": "string", "minLength": 1 }
       }
     },
+    "recordRevisions": {
+      "description": "Immutable history of a reviewed revision of existing authored records. Record IDs never change.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["transactionId", "approval", "reason", "records"],
+      "properties": {
+        "transactionId": {
+          "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/stableIdentifier"
+        },
+        "approval": { "$ref": "#/$defs/approvalReference" },
+        "reason": {
+          "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
+        },
+        "records": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "collection",
+              "id",
+              "previousValueSha256",
+              "previousValue",
+              "valueSha256",
+              "reason"
+            ],
+            "properties": {
+              "collection": {
+                "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/stableIdentifier"
+              },
+              "id": {
+                "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/stableIdentifier"
+              },
+              "previousValueSha256": {
+                "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/sha256"
+              },
+              "previousValue": { "type": "object" },
+              "valueSha256": {
+                "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/sha256"
+              },
+              "reason": {
+                "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
+              }
+            }
+          }
+        }
+      }
+    },
     "assertionSupersessions": {
       "type": "array",
       "minItems": 1,
@@ -64,7 +113,35 @@
       }
     }
   },
+  "$defs": {
+    "approvalReference": {
+      "description": "A curator approval record in the data checkout, pinned by the SHA-256 of its bytes.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {
+          "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/safeRelativePath"
+        },
+        "sha256": {
+          "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/sha256"
+        }
+      }
+    }
+  },
   "allOf": [
+    {
+      "if": {
+        "required": ["recordRevisions"],
+        "properties": { "recordRevisions": true }
+      },
+      "then": {
+        "properties": {
+          "purpose": { "const": "content" },
+          "status": { "const": "accepted" }
+        }
+      }
+    },
     {
       "if": {
         "required": ["decisionAuthority"],

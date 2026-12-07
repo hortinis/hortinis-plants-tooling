@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hortinis:plants:schema:curation:v1:record-revision-input",
+  "title": "Reviewed revision of existing authored records",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "transactionId",
+    "baseDatasetSha256",
+    "review",
+    "approval",
+    "reason",
+    "revisions"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "transactionId": {
+      "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/stableIdentifier"
+    },
+    "baseDatasetSha256": {
+      "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/sha256"
+    },
+    "review": {
+      "description": "A new accepted content review for the revision. The command adds its recordRevisions history.",
+      "allOf": [{ "$ref": "urn:hortinis:plants:schema:v1:review" }],
+      "type": "object",
+      "required": ["id", "purpose", "status", "reviewedAt", "reviewerId"],
+      "properties": {
+        "id": true,
+        "purpose": { "const": "content" },
+        "status": { "const": "accepted" },
+        "reviewedAt": true,
+        "reviewerId": true,
+        "recordRevisions": false
+      }
+    },
+    "approval": {
+      "$ref": "urn:hortinis:plants:schema:v1:review#/$defs/approvalReference"
+    },
+    "reason": {
+      "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
+    },
+    "revisions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "collection",
+          "id",
+          "previousValueSha256",
+          "value",
+          "reason"
+        ],
+        "properties": {
+          "collection": {
+            "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/stableIdentifier"
+          },
+          "id": {
+            "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/stableIdentifier"
+          },
+          "previousValueSha256": {
+            "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/sha256"
+          },
+          "value": { "type": "object" },
+          "reason": {
+            "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
+          }
+        }
+      }
+    }
+  }
+}

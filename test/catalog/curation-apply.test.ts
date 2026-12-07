@@ -11,9 +11,9 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { dataRoot } from "../../src/repository-paths.js";
 import {
-  createIntegratedFixture,
   writeJson,
   authorReviewedIdentity,
+  createIntegratedApplyFixture,
   fixtureRecord,
 } from "../support/integrated-curation-fixture.js";
 import {
@@ -45,101 +45,9 @@ afterEach(async () => {
 });
 
 async function fixture() {
-  const value = await createIntegratedFixture();
+  const value = await createIntegratedApplyFixture();
   roots.push(value.root);
-  const manifest = object(
-    JSON.parse(
-      await readFile(join(value.dataset, "dataset-manifest.json"), "utf8"),
-    ),
-  );
-  const dependencies = [...records(manifest.dependencies)];
-  for (const kind of ["cropgraph", "taxref"])
-    for (const [role, filename] of [
-      ["source-manifest", "source-manifest.json"],
-      ["source", "source.json"],
-      ["licence", "licence.json"],
-    ]) {
-      const path = `data/sources/${kind}/${filename}`;
-      const bytes = await readFile(join(dataRoot(), path));
-      const record = object(JSON.parse(bytes.toString()));
-      if (!dependencies.some((row) => row.id === record.id))
-        dependencies.push({
-          role,
-          id: record.id,
-          path,
-          format: "json",
-          schemaId: `urn:hortinis:plants:schema:v1:${role}`,
-          sha256: digest(bytes),
-          authority: "tracked-source-metadata",
-        });
-    }
-  const draft = await readIntegratedReviewDraft({
-    directory: value.drafts,
-    validationApi: value.options.validationApi,
-  });
-  const packet = draft.packets.find((row) => row.sourceKind === "grow")!;
-  const review = {
-    id: "review-apply",
-    purpose: "content",
-    status: "accepted",
-    reviewedAt: "2026-10-02T00:00:00Z",
-    reviewerId: "reviewer-fixture",
-  };
-  const source = {
-    packetId: packet.id,
-    packetSha256: packet.contentSha256,
-    sourceRecordKey: packet.sourceRecordKey,
-  };
-  const operation: IntegratedDecisionOperation = {
-    kind: "issue",
-    source,
-    mintAlias: "issue-operation",
-    reviewId: review.id,
-    disposition: "defer",
-    reason: "Explicit unresolved issue",
-    records: [
-      { collection: "reviews", value: review },
-      {
-        collection: "curation-issues",
-        value: {
-          id: "issue-apply",
-          kind: "unresolved-mapping",
-          status: "open",
-          affectedRecordIds: [packet.id],
-          reason: "Explicit unresolved issue",
-        },
-      },
-    ],
-  };
-  const input: IntegratedDecisionInput = {
-    schemaVersion: "1.0.0",
-    transactionId: "transaction-integrated",
-    draftManifestSha256: draft.manifestSha256,
-    baseDatasetSha256: await authoringFingerprint(
-      value.dataset,
-      records(manifest.collections).map((row) => ({
-        path: field(row, "path"),
-      })),
-    ),
-    datasetManifest: {
-      ...manifest,
-      dependencies,
-      scope: "Explicit four-source fixture scope",
-      reviewDraftCommand: "pnpm curate:drafts",
-      collections: [
-        ...records(manifest.collections),
-        {
-          role: "packet-decisions",
-          path: "packet-decisions.jsonl",
-          format: "jsonl",
-          schemaId: "urn:hortinis:plants:schema:authoring:v1:packet-decision",
-          authority: "curator-authored",
-        },
-      ],
-    },
-    operations: [operation],
-  };
-  return { ...value, manifest, draft, packet, input, operation, review };
+  return value;
 }
 
 async function rebase(value: Awaited<ReturnType<typeof fixture>>) {
@@ -857,6 +765,104 @@ describe("integrated transactional decision application", () => {
       ).toEqual([]);
     },
   );
+  it("keeps localized-name replacement in apply limited to the preferred flag", async () => {
+    const value = await localizationFixture();
+    const packet = value.draft.packets.find(
+      (row) => records(row.localizationProposals).length > 0,
+    )!;
+    const candidate = object(value.proposal.candidate);
+    const name = object(candidate.value);
+    const evidence = await fixtureRecord(
+      "catalog-evidence-reference-valid.json",
+    );
+    Object.assign(evidence, {
+      id: "evidence-taxref",
+      sourceRecordKey: candidate.sourceRecordKey,
+      locator: (candidate.sourceLocators as string[])[0],
+      rights: {
+        licenceId: candidate.licenceId,
+        decision: "eligible",
+        reason: "Explicit TAXREF rights",
+        reviewId: "review-taxref-rights",
+      },
+    });
+    const localized = {
+      id: "localized-reviewed",
+      subject: { type: "taxon", id: value.proposal.taxonId },
+      languageTag: name.languageTag,
+      value: name.text,
+      kind: "common",
+      preferred: true,
+      evidenceReferenceIds: [evidence.id],
+    };
+    const operation: IntegratedDecisionOperation = {
+      kind: "localization",
+      source: source(packet, { candidateIds: [value.proposal.id] }),
+      mintAlias: "localization",
+      reviewId: value.review.id,
+      reason: "Explicit localization disposition",
+      disposition: "accept",
+      records: [
+        { collection: "reviews", value: value.review },
+        {
+          collection: "reviews",
+          value: {
+            ...value.review,
+            id: "review-taxref-rights",
+            purpose: "rights",
+          },
+        },
+        { collection: "evidence-references", value: evidence },
+        { collection: "localized-names", value: localized },
+      ],
+    };
+    await applyCurationDecision(
+      { ...value.input, operations: [operation] },
+      value.options,
+    );
+    await generateIntegratedReviewPackets(value.generatorOptions);
+    const { draft, input } = await rebase(value);
+    const regenerated = draft.packets.find((row) => row.id === packet.id)!;
+    const receipt = object(
+      JSON.parse(
+        (
+          await readFile(join(value.dataset, "packet-decisions.jsonl"), "utf8")
+        ).trim(),
+      ),
+    );
+    const replacement = (changed: Record<string, unknown>) => ({
+      ...input,
+      transactionId: "transaction-preferred",
+      operations: [
+        {
+          ...operation,
+          source: source(regenerated, { candidateIds: [value.proposal.id] }),
+          supersedesDecisionId: field(receipt, "id"),
+          records: [
+            {
+              collection: "localized-names",
+              previousValueSha256: contentDigest(localized),
+              value: { ...localized, ...changed },
+            },
+          ],
+        },
+      ],
+    });
+    const before = await bytes(value.dataset);
+    for (const changed of [{ kind: "alias" }, { value: "Changed name" }])
+      await expect(
+        applyCurationDecision(replacement(changed), value.options),
+      ).rejects.toThrow("may only change preferred");
+    expect(await bytes(value.dataset)).toEqual(before);
+    expect(
+      (
+        await applyCurationDecision(
+          replacement({ preferred: false }),
+          value.options,
+        )
+      ).replaced,
+    ).toBe(1);
+  });
   it("rechecks frozen inputs immediately before publication", async () => {
     const value = await fixture();
     const before = await bytes(value.dataset);
