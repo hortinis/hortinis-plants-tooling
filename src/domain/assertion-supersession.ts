@@ -2,12 +2,8 @@ import type {
   DatasetRecord,
   ValidationDataset,
 } from "../curation/validation-dataset.js";
-import {
-  contentDigest,
-  object,
-  records,
-  same,
-} from "../curation/curation-artifacts.js";
+import { object, records, same } from "../curation/curation-artifacts.js";
+import { recordRevisionLineage } from "../curation/record-revision-lineage.js";
 
 /** Immutable same-subject refinements, distinct from cultivar inheritance. Fail closed on invalid lineage. */
 export function assertionSupersession(
@@ -15,6 +11,8 @@ export function assertionSupersession(
 ): Set<unknown> {
   const assertions = new Map(dataset.assertions.map((row) => [row.id, row]));
   const retired = new Map<unknown, unknown>();
+  // A reviewed revision of a linked assertion keeps its pinned link as history.
+  const lineage = recordRevisionLineage(dataset.reviews);
   for (const review of dataset.reviews) {
     if (review.assertionSupersessions === undefined) continue;
     if (
@@ -49,8 +47,8 @@ export function assertionSupersession(
         retired.has(prior.id) ||
         !same(prior.subject, next.subject) ||
         prior.predicate !== next.predicate ||
-        contentDigest(prior) !== link.predecessorSha256 ||
-        contentDigest(next) !== link.successorSha256 ||
+        !lineage.matchesDigest(prior, link.predecessorSha256) ||
+        !lineage.matchesDigest(next, link.successorSha256) ||
         next.reviewId !== review.id ||
         !hasReason
       )

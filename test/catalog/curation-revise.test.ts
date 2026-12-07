@@ -505,7 +505,7 @@ describe("reviewed record revision", () => {
     );
   });
 
-  it("revises unpinned records of any collection and widens localized names to non-identity fields", async () => {
+  it("revises records frozen in admission snapshots and widens localized names to non-identity fields", async () => {
     const value = await createIntegratedApplyFixture();
     roots.push(value.root);
     const crosswalk = await authorReviewedIdentity(value);
@@ -533,6 +533,43 @@ describe("reviewed record revision", () => {
         originalValue: { scientificName: "Solanum lycopersicum" },
       },
     };
+    // A later admission froze the evidence in its review, as reviewed batches do.
+    const admission = {
+      id: "review-supplemental",
+      purpose: "content",
+      status: "accepted",
+      reviewedAt: "2026-11-01T00:00:00Z",
+      reviewerId: "curator-fixture",
+      supplementalAdmission: {
+        records: [{ collection: "evidence-references", value: evidence }],
+      },
+    };
+    const reviews = await rows(value.dataset, "reviews.jsonl");
+    await writeFile(
+      join(value.dataset, "reviews.jsonl"),
+      [...reviews, admission].map((row) => JSON.stringify(row)).join("\n") +
+        "\n",
+    );
+    expect(
+      (await validateCurationDataset(isolated.options)).structural.issues,
+    ).toEqual([]);
+    const direct = join(value.root, "direct-edit");
+    await cp(value.dataset, direct, { recursive: true });
+    await writeFile(
+      join(direct, "evidence-references.jsonl"),
+      JSON.stringify(normalized) + "\n",
+    );
+    expect(
+      (
+        await validateCurationDataset({
+          ...isolated.options,
+          datasetDirectory: direct,
+        })
+      ).structural.issues.map((row) => row.message),
+    ).toContain(
+      "Supplemental admission snapshot differs from current authored record",
+    );
+    await rm(direct, { recursive: true });
     const before = await bytes(value.dataset);
     for (const changed of [
       { value: "Tomatoes" },
@@ -577,10 +614,16 @@ describe("reviewed record revision", () => {
     expect(await rows(value.dataset, "evidence-references.jsonl")).toEqual([
       normalized,
     ]);
-    // Records that cite the revised evidence keep their references.
+    // Records that cite the revised evidence keep their references, and the
+    // frozen admission snapshot keeps the earlier value as history.
     expect(
       (await rows(value.dataset, "taxa.jsonl"))[0]!.evidenceReferenceIds,
     ).toEqual([evidence.id]);
+    expect(
+      (await rows(value.dataset, "reviews.jsonl")).find(
+        (row) => row.id === admission.id,
+      ),
+    ).toEqual(admission);
     expect(
       (await validateCurationDataset(isolated.options)).structural.issues,
     ).toEqual([]);

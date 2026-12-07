@@ -11,6 +11,7 @@ import {
   type QualifiedSourceRecordKey,
 } from "../domain/source-keys.js";
 import { contentDigest } from "./curation-artifacts.js";
+import { recordRevisionLineage } from "./record-revision-lineage.js";
 import { serializeCanonicalJson } from "../serialization/canonical-json.js";
 
 export interface DatasetValidationIssue {
@@ -107,6 +108,8 @@ export function validateValidationDataset(
     sourceAssertionDecisions: dataset.sourceAssertionDecisions ?? [],
     assertionComparisonDecisions: dataset.assertionComparisonDecisions ?? [],
   };
+  // Frozen snapshots stay as history; reviewed revisions keep them current.
+  const revisionLineage = recordRevisionLineage(dataset.reviews);
   const recordsByKind = new Map<string, Map<string, DatasetRecord>>();
   const globalIds = new Map<string, string>();
 
@@ -764,7 +767,9 @@ export function validateValidationDataset(
           const kind = roles.get(stringField(entry, "collection") ?? "");
           const value = asRecord(entry?.value);
           const id = stringField(value, "id");
-          return !kind || !id || !jsonEqual(get(kind, id), value);
+          return (
+            !kind || !id || !revisionLineage.matchesValue(get(kind, id), value)
+          );
         })
       ) {
         issues.push({
@@ -874,7 +879,9 @@ export function validateValidationDataset(
           const kind = roles.get(stringField(entry, "collection") ?? "");
           const value = asRecord(entry?.value);
           const id = stringField(value, "id");
-          return !kind || !id || !jsonEqual(get(kind, id), value);
+          return (
+            !kind || !id || !revisionLineage.matchesValue(get(kind, id), value)
+          );
         })
       ) {
         issues.push({
@@ -928,7 +935,9 @@ export function validateValidationDataset(
             const role = roles.get(stringField(record, "collection") ?? "");
             const id = stringField(record, "id");
             const live = role && id ? get(role, id) : undefined;
-            return !live || contentDigest(live) !== record?.sha256;
+            return (
+              !live || !revisionLineage.matchesDigest(live, record?.sha256)
+            );
           })
         );
       });
@@ -953,7 +962,9 @@ export function validateValidationDataset(
           const kind = roles.get(stringField(entry, "collection") ?? "");
           const value = asRecord(entry?.value);
           const id = stringField(value, "id");
-          return !kind || !id || !jsonEqual(get(kind, id), value);
+          return (
+            !kind || !id || !revisionLineage.matchesValue(get(kind, id), value)
+          );
         })
       )
         issues.push({
@@ -984,7 +995,7 @@ export function validateValidationDataset(
         kind === undefined ||
         !allowed.includes(kind) ||
         targetId === undefined ||
-        !jsonEqual(get(kind, targetId), value)
+        !revisionLineage.matchesValue(get(kind, targetId), value)
       ) {
         issues.push({
           code: "INVALID_SOURCE_DECISION",

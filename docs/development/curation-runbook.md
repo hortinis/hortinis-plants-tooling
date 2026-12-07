@@ -228,6 +228,14 @@ previous value, or records a previous value that differs from its predecessor.
 Deep audit follows a successor back to its original decision. Coverage counts
 the successor as it counted the original.
 
+Later admissions also freeze authored records inside their reviews: canonical
+subject, calendar, legacy and reviewed-batch admission snapshots, reviewed-batch
+disposition digests, supplemental admission snapshots and assertion
+supersession digests. These reviews are history and are not rewritten.
+Validation accepts such a snapshot when the live record equals it, or when
+accepted `recordRevisions` histories lead from the snapshot's digest to the
+live record's digest. A direct edit without a reviewed revision still fails.
+
 The command rejects a stale base fingerprint or previous digest, a missing
 record, a changed ID, an unchanged value, the reserved `packet-decisions`
 collection, a replayed transaction ID, an existing review ID, and a new value
