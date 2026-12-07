@@ -123,6 +123,22 @@ function mappings(
 
 async function run(command: string, values: Map<string, string[]>) {
   const one = (name: string) => values.get(name)?.[0];
+  // Revision reads one input file; it takes no audit, run or resource mappings.
+  if (command === "revise") {
+    if (values.get("input")?.length !== 1)
+      throw new Error("Exactly one --input revision file is required");
+    return reviseCurationRecords(
+      parseJsonStrict(
+        await readFile(resolve(one("input")!)),
+      ) as RecordRevisionInput,
+      {
+        ...(one("dataset") === undefined
+          ? {}
+          : { datasetDirectory: resolve(one("dataset")!) }),
+        dryRun: values.has("dry-run"),
+      },
+    );
+  }
   const options: CurationOptions = {
     ...(one("dataset") === undefined
       ? {}
@@ -155,16 +171,6 @@ async function run(command: string, values: Map<string, string[]>) {
     if (!["grow", "cropgraph", "taxref"].includes(kind))
       throw new Error(`Unknown source-directory kind ${kind}`);
   const paths = curationPaths(options);
-  if (command === "revise") {
-    if (one("input") === undefined || values.get("input")!.length !== 1)
-      throw new Error("Exactly one --input revision file is required");
-    return reviseCurationRecords(
-      parseJsonStrict(
-        await readFile(resolve(one("input")!)),
-      ) as RecordRevisionInput,
-      { ...options, dryRun: values.has("dry-run") },
-    );
-  }
   if (command === "apply") {
     if (one("input") === undefined || values.get("input")!.length !== 1)
       throw new Error("Exactly one --input decision file is required");
