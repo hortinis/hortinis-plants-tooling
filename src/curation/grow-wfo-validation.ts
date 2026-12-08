@@ -437,6 +437,40 @@ export async function validateGrowWfoDataset(
           );
       }
     }
+    // An approval-backed localization pins tracked curator approval bytes.
+    const approvalRoot = await realPathOr(repositoryRoot, repositoryRoot);
+    for (const decision of dataset.packetDecisions ?? []) {
+      const approval = asRecord(decision.approval);
+      if (approval === undefined) continue;
+      const path = stringField(approval, "path") ?? "";
+      const approvalPath = await safePath(
+        approvalRoot,
+        path,
+        "packet-decisions",
+        "approval",
+        issues,
+      );
+      if (approvalPath === undefined) continue;
+      let bytes: Buffer;
+      try {
+        bytes = await readFile(approvalPath);
+      } catch (error) {
+        addIssue(
+          issues,
+          "MISSING_APPROVAL",
+          "packet-decisions",
+          `Unable to read approval ${path} of ${String(decision.id)}: ${errorMessage(error)}`,
+        );
+        continue;
+      }
+      if (sha256(bytes) !== approval.sha256)
+        addIssue(
+          issues,
+          "APPROVAL_CHECKSUM_MISMATCH",
+          "packet-decisions",
+          `Approval ${path} of ${String(decision.id)} differs from its pinned SHA-256`,
+        );
+    }
     for (const issue of validateValidationDataset(dataset)) {
       addSemanticIssue(issues, issue, locations);
     }

@@ -76,6 +76,8 @@ export async function buildCurationCoverage(
   // History is reusable for accounting only after a deep audit and exact evidence checks.
   // The original approval hash is never changed and changed inputs still require new review.
   const evidenceCurrent = (row: RecordValue) => {
+    // A curator-approved localization pins its approval, not draft evidence.
+    if (row.approval !== undefined) return true;
     if (draft === undefined) return false;
     if (row.draftManifestSha256 === draft.manifestSha256) return true;
     if (dimensions.sourceAudit.valid !== true) return false;
@@ -236,6 +238,7 @@ export async function buildCurationCoverage(
   ) => {
     const matches = rows.filter(
       (row) =>
+        row.source !== undefined &&
         (object(row.source)[selection] === undefined
           ? row.kind === "identity"
           : strings(object(row.source)[selection]).includes(id)) &&

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "transactionId": "localization-approval-fixture",
+  "baseDatasetSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "review": {
+    "id": "review-localization-approval",
+    "purpose": "content",
+    "status": "accepted",
+    "reviewedAt": "2026-12-08T00:00:00Z",
+    "reviewerId": "curator-fixture",
+    "notes": "Curator approved the preferred French name."
+  },
+  "approval": {
+    "path": "approvals/localization.json",
+    "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "reason": "Curator-approved preferred French name",
+  "localizedNameIds": ["name_tomato_fr"]
+}

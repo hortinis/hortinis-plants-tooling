@@ -588,6 +588,91 @@ describe("C4 coverage and delivery accounting", () => {
     });
   });
 
+  it("counts a preferred name pinned by a curator-approved localization decision", async () => {
+    const value = await fixture();
+    const targets = join(value.root, "targets.json");
+    const review = {
+      id: "target-review",
+      purpose: "content",
+      status: "accepted",
+    };
+    await writeJson(targets, {
+      schemaVersion: "1.0.0",
+      policy: "c4-readiness-v1",
+      targets: [
+        {
+          id: "target",
+          kind: "plant-concept",
+          label: "Tomato",
+          subjectId: "tomato",
+          reviewId: review.id,
+        },
+      ],
+    });
+    const name = {
+      id: "name",
+      subject: { type: "plant-concept", id: "tomato" },
+      preferred: true,
+      languageTag: "fr",
+      value: "Tomate",
+    };
+    const decision = {
+      id: "localization-approval",
+      transactionId: "localization-approval",
+      kind: "localization",
+      approval: { path: "approvals/localization.json", sha256: "0".repeat(64) },
+      reviewId: review.id,
+      disposition: "accept",
+      reason: "Curator-approved preferred French name",
+      records: [{ collection: "localized-names", id: name.id, value: name }],
+    };
+    const dataset = {
+      ...value.datasetValue,
+      reviews: [review],
+      plantConcepts: [{ id: "tomato", status: "active" }],
+      localizedNames: [name],
+      packetDecisions: [decision],
+    };
+    const report = await buildCurationCoverage(
+      { ...value.options, targetsPath: targets },
+      dataset,
+      value.draft,
+      value.dimensions,
+    );
+    expect(report.delivery.targets[0]).toMatchObject({
+      subjectId: "tomato",
+      frenchPreferredName: true,
+      englishPreferredName: false,
+    });
+    // It needs no review draft.
+    const withoutDraft = await buildCurationCoverage(
+      { ...value.options, targetsPath: targets },
+      dataset,
+      undefined,
+      value.dimensions,
+    );
+    expect(withoutDraft.delivery.targets[0]!.frenchPreferredName).toBe(true);
+    // The decision accounts only for the exact name value it pins.
+    const changed = await buildCurationCoverage(
+      { ...value.options, targetsPath: targets },
+      { ...dataset, localizedNames: [{ ...name, value: "Tomates" }] },
+      value.draft,
+      value.dimensions,
+    );
+    expect(changed.delivery.targets[0]!.frenchPreferredName).toBe(false);
+    // TAXREF proposal accounting ignores the approval-backed decision.
+    expect(report.cohorts.grow.candidates.localizationProposals).toEqual(
+      (
+        await buildCurationCoverage(
+          { ...value.options, targetsPath: targets },
+          { ...dataset, packetDecisions: [] },
+          value.draft,
+          value.dimensions,
+        )
+      ).cohorts.grow.candidates.localizationProposals,
+    );
+  });
+
   it("schema-validates targets and rejects duplicate opaque identifiers and duplicate subject bindings", async () => {
     const value = await fixture();
     const path = join(value.root, "targets.json");

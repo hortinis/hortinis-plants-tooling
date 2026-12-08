@@ -4,18 +4,11 @@
   "required": [
     "id",
     "transactionId",
-    "draftManifestSha256",
     "kind",
-    "source",
     "reviewId",
     "disposition",
     "reason",
-    "records",
-    "candidateSnapshots",
-    "comparisonSnapshots",
-    "sourceRecordSnapshot",
-    "dependencies",
-    "rightsEvidence"
+    "records"
   ],
   "properties": {
     "kind": {
@@ -146,14 +139,138 @@
     },
     "rightsEvidence": {
       "type": "object"
+    },
+    "approval": {
+      "description": "A curator approval record in the data checkout, pinned by the SHA-256 of its bytes. Only an approval-backed localization decision carries it, in place of a frozen packet.",
+      "$ref": "urn:hortinis:plants:schema:v1:review#/$defs/approvalReference"
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:hortinis:plants:schema:authoring:v1:packet-decision",
   "title": "Immutable reviewed packet disposition and authored record history",
-  "if": { "required": ["revision"], "properties": { "revision": true } },
+  "if": {
+    "required": ["revision"],
+    "properties": {
+      "revision": true
+    }
+  },
   "then": {
     "required": ["supersedesDecisionId"],
-    "properties": { "supersedesDecisionId": true }
-  }
+    "properties": {
+      "supersedesDecisionId": true
+    }
+  },
+  "allOf": [
+    {
+      "description": "A decision carries either a frozen packet or, for an accepted localization only, a curator approval.",
+      "if": {
+        "required": ["approval"],
+        "properties": {
+          "approval": true
+        }
+      },
+      "then": {
+        "properties": {
+          "kind": {
+            "const": "localization"
+          },
+          "disposition": {
+            "const": "accept"
+          },
+          "records": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "collection": {
+                  "const": "localized-names"
+                }
+              }
+            }
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": ["draftManifestSha256"],
+              "properties": {
+                "draftManifestSha256": true
+              }
+            },
+            {
+              "required": ["source"],
+              "properties": {
+                "source": true
+              }
+            },
+            {
+              "required": ["candidateSnapshots"],
+              "properties": {
+                "candidateSnapshots": true
+              }
+            },
+            {
+              "required": ["comparisonSnapshots"],
+              "properties": {
+                "comparisonSnapshots": true
+              }
+            },
+            {
+              "required": ["sourceRecordSnapshot"],
+              "properties": {
+                "sourceRecordSnapshot": true
+              }
+            },
+            {
+              "required": ["dependencies"],
+              "properties": {
+                "dependencies": true
+              }
+            },
+            {
+              "required": ["rightsEvidence"],
+              "properties": {
+                "rightsEvidence": true
+              }
+            }
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "id",
+          "transactionId",
+          "draftManifestSha256",
+          "kind",
+          "source",
+          "reviewId",
+          "disposition",
+          "reason",
+          "records",
+          "candidateSnapshots",
+          "comparisonSnapshots",
+          "sourceRecordSnapshot",
+          "dependencies",
+          "rightsEvidence"
+        ],
+        "properties": {
+          "id": true,
+          "transactionId": true,
+          "draftManifestSha256": true,
+          "kind": true,
+          "source": true,
+          "reviewId": true,
+          "disposition": true,
+          "reason": true,
+          "records": true,
+          "candidateSnapshots": true,
+          "comparisonSnapshots": true,
+          "sourceRecordSnapshot": true,
+          "dependencies": true,
+          "rightsEvidence": true
+        }
+      }
+    }
+  ]
 }

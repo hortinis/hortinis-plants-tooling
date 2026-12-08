@@ -245,6 +245,60 @@ identity: a different name needs a new record. `curate:revise` can change its
 other fields, such as `kind`, `preferred` and evidence. `curate:apply` still
 replaces only `preferred`.
 
+## Approve localized names without a TAXREF proposal
+
+An accepted `localization` packet decision normally cites a frozen TAXREF
+proposal on a taxon. A curator can also approve names that no TAXREF proposal
+covers, such as preferred French names of plant concepts and cultivars. Save the
+approval in the data checkout first. Then write an input that conforms to
+`urn:hortinis:plants:schema:curation:v1:localization-approval-input`:
+
+```json
+{
+  "schemaVersion": "1.0.0",
+  "transactionId": "<new transaction ID>",
+  "baseDatasetSha256": "<baseDatasetSha256 from curate:status>",
+  "review": {
+    "id": "<new content review ID>",
+    "purpose": "content",
+    "status": "accepted",
+    "reviewedAt": "<UTC timestamp>",
+    "reviewerId": "<curator>",
+    "notes": "<what was approved>"
+  },
+  "approval": {
+    "path": "<data-root-relative approval record>",
+    "sha256": "<its SHA-256>"
+  },
+  "reason": "<why these names are accepted>",
+  "localizedNameIds": ["<existing localized-names record ID>"]
+}
+```
+
+```sh
+pnpm curate:approve-localization -- --input approval.json --dry-run --json
+pnpm curate:approve-localization -- --input approval.json --json
+```
+
+The command changes no localized name. In one transaction it adds the review
+and one packet decision of kind `localization` with disposition `accept`. The
+decision carries the `approval` reference instead of a packet `source`, draft
+pin and frozen evidence, and its `records` hold the current value of each name.
+The approval must exist with the pinned bytes, even for a dry run. The command
+rejects a stale base fingerprint, a missing name, a name that a current
+localization decision already pins, a replayed transaction ID and an existing
+review ID.
+
+Structural validation reads the approval bytes, requires the decision to accept
+localized-name records only, and compares each pinned value with the live
+record. Deep audit does not look for a packet behind it. Coverage counts a
+preferred name pinned by such a decision exactly as it counts one from a TAXREF
+proposal; TAXREF proposal accounting is unchanged. `curate:revise` keeps the
+approval on the successor decision when an approved name is revised.
+
+The command checks the approval's bytes, not its meaning. Approve only names
+that the pinned approval record covers.
+
 ## Recover failed or interrupted work
 
 Importer and draft failures leave the prior successful output in place. Correct

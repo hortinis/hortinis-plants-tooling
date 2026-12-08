@@ -463,6 +463,9 @@ export function auditPacketDecisions(
     }
     if (original !== decision && snapshots.some((row) => same(row, original)))
       continue;
+    // A curator-approved localization has no frozen packet. Structural validation
+    // checks its approval bytes, record set and current values.
+    if (original.approval !== undefined) continue;
     auditPacketDecision(original, dataset, draft);
   }
 }

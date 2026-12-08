@@ -23,6 +23,10 @@ import {
   reviseCurationRecords,
   type RecordRevisionInput,
 } from "./record-revision.js";
+import {
+  approveLocalizedNames,
+  type LocalizationApprovalInput,
+} from "./localization-approval.js";
 
 const commands = [
   "drafts",
@@ -32,6 +36,7 @@ const commands = [
   "validate",
   "apply",
   "revise",
+  "approve-localization",
 ];
 const command = process.argv[2];
 const args = process.argv.slice(3).filter((argument) => argument !== "--");
@@ -40,6 +45,7 @@ const audit = ["deep", "run", "input", "source-directory", "cohort"];
 const allowed: Readonly<Record<string, readonly string[]>> = {
   apply: [...common, "input", "run", "resource", "source-directory", "cohort"],
   revise: ["dataset", "json", "help", "input", "dry-run"],
+  "approve-localization": ["dataset", "json", "help", "input", "dry-run"],
   drafts: [...common, "run", "cohort", "output", "source-manifest"],
   lookup: [...common, "name", "id", "snapshot", "source-manifest"],
   show: [
@@ -123,6 +129,24 @@ function mappings(
 
 async function run(command: string, values: Map<string, string[]>) {
   const one = (name: string) => values.get(name)?.[0];
+  // A curator-approved localization reads one input file, like a revision.
+  if (command === "approve-localization") {
+    if (values.get("input")?.length !== 1)
+      throw new Error(
+        "Exactly one --input localization approval file is required",
+      );
+    return approveLocalizedNames(
+      parseJsonStrict(
+        await readFile(resolve(one("input")!)),
+      ) as LocalizationApprovalInput,
+      {
+        ...(one("dataset") === undefined
+          ? {}
+          : { datasetDirectory: resolve(one("dataset")!) }),
+        dryRun: values.has("dry-run"),
+      },
+    );
+  }
   // Revision reads one input file; it takes no audit, run or resource mappings.
   if (command === "revise") {
     if (values.get("input")?.length !== 1)
@@ -294,6 +318,16 @@ async function run(command: string, values: Map<string, string[]>) {
 }
 
 function print(command: string, result: Awaited<ReturnType<typeof run>>): void {
+  if (command === "approve-localization") {
+    const value = result as Awaited<ReturnType<typeof approveLocalizedNames>>;
+    console.log(
+      `${value.dryRun ? "Validated staged" : "Applied"} localization approval ${value.transactionId}: decision ${value.decisionId} accepts ${value.localizedNames} localized names.`,
+    );
+    console.log(
+      `Authoring dataset fingerprint: ${value.baseDatasetSha256} -> ${value.datasetSha256}${value.dryRun ? " (staged, not published)" : ""}`,
+    );
+    return;
+  }
   if (command === "revise") {
     const value = result as Awaited<ReturnType<typeof reviseCurationRecords>>;
     console.log(

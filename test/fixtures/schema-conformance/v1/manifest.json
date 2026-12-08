@@ -1389,6 +1389,38 @@
       }
     },
     {
+      "id": "curation-localization-approval-input-valid",
+      "schemaId": "urn:hortinis:plants:schema:curation:v1:localization-approval-input",
+      "fixture": "curation-localization-approval-input-valid.json",
+      "expected": { "valid": true }
+    },
+    {
+      "id": "curation-localization-approval-input-empty",
+      "schemaId": "urn:hortinis:plants:schema:curation:v1:localization-approval-input",
+      "fixture": "curation-localization-approval-input-empty.json",
+      "expected": {
+        "valid": false,
+        "errors": [
+          { "instancePath": "/localizedNameIds", "keyword": "minItems" }
+        ]
+      }
+    },
+    {
+      "id": "authoring-packet-decision-approval-valid",
+      "schemaId": "urn:hortinis:plants:schema:authoring:v1:packet-decision",
+      "fixture": "authoring-packet-decision-approval-valid.json",
+      "expected": { "valid": true }
+    },
+    {
+      "id": "authoring-packet-decision-approval-incomplete",
+      "schemaId": "urn:hortinis:plants:schema:authoring:v1:packet-decision",
+      "fixture": "authoring-packet-decision-approval-incomplete.json",
+      "expected": {
+        "valid": false,
+        "errors": [{ "instancePath": "/approval", "keyword": "required" }]
+      }
+    },
+    {
       "id": "authoring-packet-decision-valid",
       "schemaId": "urn:hortinis:plants:schema:authoring:v1:packet-decision",
       "fixture": "authoring-packet-decision-valid.json",
@@ -1406,7 +1438,8 @@
           {
             "instancePath": "",
             "keyword": "required"
-          }
+          },
+          { "instancePath": "", "keyword": "if" }
         ]
       }
     },

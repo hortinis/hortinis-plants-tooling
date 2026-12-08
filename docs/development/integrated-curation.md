@@ -102,7 +102,9 @@ used by reviewed source-name decisions in scope. Source records without that rev
 `notYetEligibleRecords`; eligible crosswalks without an outcome are `notReconciled`. Actual TAXREF outcomes
 are counted as `linked`, `ambiguous`, `not-found` or `concept-disagreement`. Shared outcomes and comparisons
 are counted once. Proposals and authored French names are separate counts; neither implies editorial
-acceptance or crop-form equivalence. Missing localization never changes a WFO identity gate.
+acceptance or crop-form equivalence. A curator approval can accept existing localized names that no TAXREF
+proposal covers, with `pnpm curate:approve-localization`; see the
+[runbook](curation-runbook.md#approve-localized-names-without-a-taxref-proposal). Missing localization never changes a WFO identity gate.
 
 ## Review baselines and transition
 

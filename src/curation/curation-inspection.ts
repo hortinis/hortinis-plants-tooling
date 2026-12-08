@@ -362,7 +362,8 @@ export async function showCurationRecord(
   );
   const decisions = {
     packet: (dataset.packetDecisions ?? []).filter(
-      (row) => sourceRecordKey(object(row.source)) === key,
+      (row) =>
+        row.source !== undefined && sourceRecordKey(object(row.source)) === key,
     ),
     name: (dataset.sourceNameDecisions ?? []).filter(
       (row) => sourceRecordKey(row) === key,

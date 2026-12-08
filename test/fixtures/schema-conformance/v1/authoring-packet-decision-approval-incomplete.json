@@ -1,0 +1,29 @@
+{
+  "id": "decision-localization-approval",
+  "transactionId": "localization-approval-fixture",
+  "kind": "localization",
+  "approval": {
+    "path": "approvals/localization.json"
+  },
+  "reviewId": "review-localization-approval",
+  "disposition": "accept",
+  "reason": "Curator-approved preferred French name",
+  "records": [
+    {
+      "collection": "localized-names",
+      "id": "name_tomato_fr",
+      "value": {
+        "id": "name_tomato_fr",
+        "subject": {
+          "type": "plant-concept",
+          "id": "plant_tomato"
+        },
+        "languageTag": "fr",
+        "value": "Tomate",
+        "kind": "common",
+        "preferred": true,
+        "evidenceReferenceIds": ["evidence_tomato_name_fr"]
+      }
+    }
+  ]
+}

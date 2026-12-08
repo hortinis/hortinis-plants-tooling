@@ -327,27 +327,40 @@ export function validateValidationDataset(
     "packetDecisions",
     "supersedesDecisionId",
     (row) =>
-      JSON.stringify([
-        row.kind,
-        asRecord(row.source)?.packetId,
-        stringArray(asRecord(row.source)?.candidateIds).sort(),
-        stringArray(asRecord(row.source)?.comparisonIds).sort(),
-        row.kind === "issue" && Array.isArray(row.records)
-          ? row.records
-              .filter(
-                (entry) => asRecord(entry)?.collection === "curation-issues",
-              )
+      // An approval-backed localization is current per approval and record set.
+      row.approval !== undefined
+        ? JSON.stringify([
+            row.kind,
+            "approval",
+            asRecord(row.approval)?.path,
+            (Array.isArray(row.records) ? row.records : [])
               .map((entry) => asRecord(entry)?.id)
-              .sort()
-          : [],
-      ]),
+              .sort(),
+          ])
+        : JSON.stringify([
+            row.kind,
+            asRecord(row.source)?.packetId,
+            stringArray(asRecord(row.source)?.candidateIds).sort(),
+            stringArray(asRecord(row.source)?.comparisonIds).sort(),
+            row.kind === "issue" && Array.isArray(row.records)
+              ? row.records
+                  .filter(
+                    (entry) =>
+                      asRecord(entry)?.collection === "curation-issues",
+                  )
+                  .map((entry) => asRecord(entry)?.id)
+                  .sort()
+              : [],
+          ]),
     get,
     missing,
     issues,
   );
   for (const record of dataset.packetDecisions ?? []) {
     const id = recordId(record);
-    checkAllowedSourceManifest(asRecord(record.source) ?? {}, id);
+    if (record.approval === undefined)
+      checkAllowedSourceManifest(asRecord(record.source) ?? {}, id);
+    else checkApprovalLocalizationDecision(record, issues);
     checkReview(stringField(record, "reviewId"), "content", id, get, issues);
     for (const entryValue of Array.isArray(record.records)
       ? record.records
@@ -1510,6 +1523,7 @@ function checkContentReview(
 
 /** Frozen packet evidence that a record revision carries unchanged from its predecessor. */
 export const revisionCarriedDecisionFields = [
+  "approval",
   "draftManifestSha256",
   "kind",
   "source",
@@ -1528,6 +1542,30 @@ export const revisionCarriedDecisionFields = [
  * changed entry records the predecessor value and its digest; unchanged entries are
  * byte-identical. The predecessor remains as readable history.
  */
+/**
+ * A curator-approved localization names only localized-name records. Its approval
+ * bytes are verified against the data checkout by structural dataset validation.
+ */
+function checkApprovalLocalizationDecision(
+  record: DatasetRecord,
+  issues: DatasetValidationIssue[],
+): void {
+  const id = recordId(record);
+  const entries = Array.isArray(record.records) ? record.records : [];
+  if (
+    record.kind !== "localization" ||
+    record.disposition !== "accept" ||
+    record.source !== undefined ||
+    entries.length === 0 ||
+    entries.some((entry) => asRecord(entry)?.collection !== "localized-names")
+  )
+    issues.push({
+      code: "INVALID_SOURCE_DECISION",
+      recordId: id,
+      message: `Approval-backed decision ${id} must accept localized-name records only`,
+    });
+}
+
 function checkRecordRevisionDecision(
   record: DatasetRecord,
   get: (kind: string, id: string) => DatasetRecord | undefined,
@@ -1550,7 +1588,11 @@ function checkRecordRevisionDecision(
     return;
   }
   for (const key of revisionCarriedDecisionFields)
-    if (contentDigest(record[key]) !== contentDigest(predecessor[key]))
+    // A field absent on both kinds of decision compares equal.
+    if (
+      contentDigest(record[key] ?? null) !==
+      contentDigest(predecessor[key] ?? null)
+    )
       fail(`Record revision ${id} changes frozen packet evidence: ${key}`);
   const entries = Array.isArray(record.records) ? record.records : [];
   const previous = Array.isArray(predecessor.records)
