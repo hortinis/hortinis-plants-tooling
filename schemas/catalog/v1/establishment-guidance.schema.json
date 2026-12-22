@@ -67,7 +67,11 @@
             "Cel",
             "[degF]",
             "seed",
-            "plant/ha"
+            "plant/ha",
+            "kg/ha",
+            "seed/m2",
+            "g",
+            "row"
           ]
         },
         "approximate": { "type": "boolean" }
@@ -101,7 +105,11 @@
             "group-spacing",
             "seeds-per-group",
             "planting-density",
-            "seedling-height"
+            "seedling-height",
+            "seed-rate",
+            "target-seed-density",
+            "thousand-seed-mass",
+            "rows-per-block"
           ]
         },
         "quantity": {
@@ -109,7 +117,19 @@
           "type": "object",
           "properties": {
             "unit": {
-              "enum": ["cm", "m", "in", "ft", "bulb-height", "seed", "plant/ha"]
+              "enum": [
+                "cm",
+                "m",
+                "in",
+                "ft",
+                "bulb-height",
+                "seed",
+                "plant/ha",
+                "kg/ha",
+                "seed/m2",
+                "g",
+                "row"
+              ]
             }
           }
         },
@@ -117,7 +137,101 @@
         "reference": {
           "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": ["role"],
+            "properties": { "role": { "const": "seed-rate" } }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "quantity": {
+                "type": "object",
+                "properties": { "unit": { "const": "kg/ha" } }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["role"],
+            "properties": { "role": { "const": "target-seed-density" } }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "quantity": {
+                "type": "object",
+                "properties": { "unit": { "const": "seed/m2" } }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["role"],
+            "properties": { "role": { "const": "thousand-seed-mass" } }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "quantity": {
+                "type": "object",
+                "properties": { "unit": { "const": "g" } }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["role"],
+            "properties": { "role": { "const": "rows-per-block" } }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "quantity": {
+                "type": "object",
+                "properties": { "unit": { "const": "row" } }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["quantity"],
+            "properties": {
+              "quantity": {
+                "type": "object",
+                "required": ["unit"],
+                "properties": {
+                  "unit": { "enum": ["kg/ha", "seed/m2", "g", "row"] }
+                }
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "enum": [
+                  "seed-rate",
+                  "target-seed-density",
+                  "thousand-seed-mass",
+                  "rows-per-block"
+                ]
+              }
+            }
+          }
+        }
+      ]
     },
     "temperature": {
       "type": "object",

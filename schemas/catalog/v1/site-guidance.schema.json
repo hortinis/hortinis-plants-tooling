@@ -63,9 +63,27 @@
               "clay_loam"
             ]
           },
+          "clayContent": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["unit"],
+            "minProperties": 2,
+            "properties": {
+              "unit": { "const": "%" },
+              "minimum": { "type": "number", "minimum": 0, "maximum": 100 },
+              "maximum": { "type": "number", "minimum": 0, "maximum": 100 }
+            }
+          },
           "soilDescription": { "enum": ["light", "heavy"] },
           "material": {
-            "enum": ["peat", "peat_rich", "muck", "chalk", "mineral"]
+            "enum": [
+              "peat",
+              "peat_rich",
+              "muck",
+              "chalk",
+              "mineral",
+              "calcareous"
+            ]
           },
           "substrate": { "enum": ["potting_mix", "ericaceous_potting_mix"] },
           "selectionCriteria": {
