@@ -33,6 +33,9 @@ schemas and predicate definitions at the pinned revision.
    growth habit, containers, support, sunlight, water, nutrition, and
    temperature tolerance. Transfer an
    existing predicate only when its meaning and value shape match the source.
+   Use `display_description` for a crop or growing-type card line,
+   `variety_traits` for cultivar traits, including a source-stated `stature`,
+   and `eating_quality` for attributed taste and cooking quality.
    For filtering, use the pinned stable codes where supported. Record a
    supported observation with no suitable code as a proposed representation.
 3. Retain the source's meaning and context. Keep fruit or head size distinct

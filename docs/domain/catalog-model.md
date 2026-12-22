@@ -90,6 +90,10 @@ crop name requires its own exact decision.
 `cultivar_description` stores displayable traits on an exact cultivar. Where the
 source supplies a culinary classification code, the value carries its scheme.
 `plant_form_description` identifies the part being described.
+`display_description` holds the one-line card summary of a crop, growing type or
+cultivar group, `variety_traits` holds the attributed traits that tell varieties
+apart, including a source-stated `stature`, and `eating_quality` holds attributed
+taste and cooking quality. See [descriptions and variety traits](descriptions-and-variety-traits.md).
 `horticultural_classification` stores a source-defined distinction between
 forms or uses without declaring the labels to be cultivar denominations.
 

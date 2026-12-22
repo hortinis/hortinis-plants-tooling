@@ -23,6 +23,20 @@ Method codes are available where the reviewed source identifies a particular
 support or weed-removal method. Dedicated fields carry purpose, cutting position,
 material, placement, tools, frequency and measured bounds as applicable.
 
+`blanch`, `remove-cover`, `terminate` and `shade` cover light exclusion before
+harvest, removing a row cover, ending a cover crop and shading a crop. A
+`duration` keeps the time an action lasts, such as weeks of blanching, in the
+establishment duration units. A source `rating` (`label`, optional `score` and
+`scheme`) keeps how a source rates a method, for example a cover-crop
+termination method rated poorly suited; a rated action may omit `strength`
+because a rating is not an instruction. A temperature band uses two temperature
+dimensions with `minimum` and `maximum` relations.
+
+`observations` records a source `risk` or `trial-observation` that is not a care
+instruction, with its text, an optional target, a related action code and
+conditions. A value needs `groups`, `observations` or both. An observation
+carries no strength and must not become a task.
+
 Preserve all conditions on an action. `allOfConditions` joins conditions;
 `anyOfConditions` offers alternatives within one condition set. `allOfTiming`
 and `anyOfTiming` apply the same distinction to the existing establishment

@@ -32,6 +32,14 @@ contract preserves other elapsed quantities and qualifications.
   retain the source label and scoring scheme. A maturity class or keeping
   rating supplies no elapsed duration.
 
+- `part: shoot` covers young shoots and spears such as asparagus.
+- A `harvest-period` timing runs from `harvest` to `end-of-harvest` and keeps
+  the length of a picking season, for example six weeks in the third year. The
+  `planting` start and the year unit `a` keep establishment periods before the
+  first harvest.
+- `dimensions` uses the care dimension shape for harvest heights, cut depths and
+  other measured cues.
+
 `projectHarvestGuidance` preserves the value, subject, context, review and
 evidence references in the consumer fact. Match the exact subject. Apply the
 recorded source geography, growing setting, preparation and combined

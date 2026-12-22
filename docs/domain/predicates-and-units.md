@@ -9,6 +9,9 @@ life_cycle
 cultivar_description
 tomato_fruit_type
 plant_form_description
+display_description
+variety_traits
+eating_quality
 horticultural_classification
 regulated_seed_eligibility
 botanical_scope
@@ -56,7 +59,14 @@ source action; a combined sowing-or-transplant claim may only map to `establish_
 anchors and endpoints. Its curing and storage quantities retain their source temperature units.
 
 [Planting and establishment guidance](establishment-guidance.md) keeps source timing, preparation,
-dimensions and thermal observations on the relevant action.
+dimensions and thermal observations on the relevant action. Field seed rates use `kg/ha`, target
+seed densities `seed/m2`, thousand-seed mass `g` and block layouts a `row` count; each unit is
+paired with its dimension role.
+
+[Display descriptions, variety traits and eating quality](descriptions-and-variety-traits.md) hold
+card text, cultivar-distinguishing traits and attributed taste. Their gardener-facing text is an
+English and French pair, and trait quantities use the UCUM units `mm`, `cm`, `m`, `g`, `kg`, `1`,
+`d`, `wk` and `a`.
 
 ## Yield
 

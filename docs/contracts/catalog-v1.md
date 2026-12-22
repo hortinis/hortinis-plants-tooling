@@ -162,6 +162,10 @@ on the field itself. For example, a harvest instruction can use:
 }
 ```
 
+The `display_description`, `variety_traits` and `eating_quality` predicates
+accept only a pair for their text: `/value/description`, `/value/traits/*/text`
+and `/value/traits/*/label`.
+
 Select the matching language when displaying a pair. Arrays of prose can mix
 legacy strings and bilingual entries while retaining their order. Both versions
 express the same reviewed value and share its applicability, evidence, and

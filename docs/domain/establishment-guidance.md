@@ -35,6 +35,12 @@ between-row, final-spacing and thinning measurements retain their distinct
 roles. Inch values, possibly approximate metric expressions and relative
 depths remain in the recorded units.
 
+Field sowing rates use `seed-rate` in `kg/ha`, `thousand-seed-mass` in `g` and
+`target-seed-density` in `seed/m2`; the three stay on the same sowing step and
+no rate is derived from the others. Block planting uses `layout: block` and a
+`rows-per-block` dimension counted in `row`, with `limit: minimum` for a
+minimum number of rows. These units are accepted only with their roles.
+
 Temperature carries its medium and role on the relevant step. `strict-minimum`
 means strictly above its scalar value, whereas `minimum` includes equality.
 `preferred-range` and `optimum` are source preferences. `reported-germination`

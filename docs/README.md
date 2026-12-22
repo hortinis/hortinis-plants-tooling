@@ -6,6 +6,7 @@ Use the charter for scope, the model and provenance pages for data rules, the co
 - [Catalog model](domain/catalog-model.md)
 - [Assertions and provenance](domain/assertions-and-provenance.md)
 - [Calendar rules](domain/calendar-rules.md)
+- [Display descriptions, variety traits and eating quality](domain/descriptions-and-variety-traits.md)
 - [Source register](https://github.com/hortinis/hortinis-plants/blob/HEAD/docs/sources/source-register.md)
 - [Source field matrix](sources/source-field-matrix.md)
 - [WFO snapshot and source-name reconciliation](development/source-adapter-guide.md#wfo-snapshot-and-source-name-reconciliation)

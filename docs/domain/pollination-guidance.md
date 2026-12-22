@@ -18,6 +18,18 @@ a possible production benefit, and an adverse quality risk. Self-pollination des
 own pollen, self-compatibility describes capacity to use it for fertilization, and self-fertility
 describes the ability to set a crop with own pollen. Fruit set may still depend on effective transfer.
 
+`fertility` records a source statement of self-fertility: `self-fertile`,
+`partly-self-fertile`, `self-incompatible` or `varies-by-cultivar`, with an
+optional `appliesTo` qualifier and source `guidance` such as checking a
+cultivar's fertility before buying. A value needs `rules`, `fertility` or both.
+The `hand-pollination` mechanism records manual pollen transfer; it names no
+donor and no carrier. A pollen donor is a catalog `subject`, a `cultivarName`
+written as the source gives it, or a bilingual `description` of an unnamed
+compatible partner, exactly one of them. A named donor outside the catalog is
+not a catalog identity and confers nothing on a cultivar of that name. The
+`seediness` outcome records a cross that increases seed counts.
+`evidenceBasis: trial-result` marks rules reported from a trial.
+
 Each rule's `when` array lists conditions that apply together. `applicabilityPath` preserves the exact
 review qualifier where the recipient uses an admitted parent identity for a narrower planting system
 or crop use. `evidenceBasis` identifies the batch's evidence as attributed horticultural guidance.

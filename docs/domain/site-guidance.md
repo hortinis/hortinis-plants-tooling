@@ -36,6 +36,12 @@ identify the exact fields, records and results.
 | Source prose: sheltered, open, sunny, good light                                       | Shelter and openness describe site exposure. Light keeps qualitative source meaning. Hours appear only where the source states them explicitly.                                   |
 | Source prose: acidic or neutral to alkaline                                            | Keep a qualitative pH class. A numerical range requires source bounds.                                                                                                            |
 
+`clayContent` keeps a stated clay percentage as a `%` bound, and the
+`calcareous` material keeps a calcareous soil, for example a production
+specification requiring calcareous clay with at least 30% clay. Planting
+density is not a site condition: record it as an establishment
+`planting-density` dimension in `plant/ha`.
+
 Standalone measured pH and simple drainage retain their existing fact contracts when the evidence and
 context support a standalone assertion. Existing scalar facts and their prior reviews remain readable.
 Use the [cultivation context](cultivation-context.md) and preserve the [assertion evidence and profile

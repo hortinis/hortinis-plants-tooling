@@ -40,5 +40,39 @@ Border-grown nasturtiums have a separate condition for no supplemental feeding. 
 manure timing applies only when using manure, and the qualitative lead time carries no inferred
 duration. Watering is recorded independently.
 
+## Source feeding guidance
+
+A general action shape holds ordinary source feeding advice without new
+one-off codes. Its `action` is `feed`, `add-organic-matter`, `mulch`,
+`avoid-excess-nutrient`, `maintain-soil-fertility`, `limit-nutrient-input`,
+`restrict-inputs` or `test-soil`, and it always carries a care-style `strength`.
+`unnecessary` records advice to omit a feed under its conditions.
+
+- `product` keeps the product or formulation as text; `productOptions` lists
+  source alternatives such as compost or a balanced fertiliser.
+- `setting` is `container`, `in_ground` or `aquatic`.
+- `allOfTiming` uses the establishment timing contract: a season or stage cue,
+  or `after` and `before` anchors for start and stop events such as first
+  flowers or the start of ripening.
+- `interval` is a quantity in `d`, `wk`, `mo` or `a`; `intervalLimit` marks a
+  source maximum or minimum interval, such as at most eight years between
+  soil analyses. `frequency` keeps a qualitative frequency.
+- `dose: "product-label"` records that the amount follows the product label.
+  The contract computes no dose.
+- `nutrient` names the nutrient of a caution or limit. `risk` keeps the stated
+  consequence of excess. `fertilityLevel` (`low`, `moderate`, `high`) belongs to
+  `maintain-soil-fertility`.
+- `limit` holds a regulatory or source ceiling: relation, an amount in `kg/ha`
+  and a `year` or `application` period. French “unités” of nitrogen per hectare
+  are kilograms of N per hectare.
+- `allowedInputs` and `excludedInputs` belong to `restrict-inputs`.
+- `adjustFor` lists what the source says to calibrate the input against, and
+  `allOfConditions` and `anyOfConditions` keep triggers such as a diagnosed
+  deficiency.
+
+`relationship: alternatives` offers a choice between at least two actions, for
+example a liquid or a granular feed. The earlier fixed action shapes are
+unchanged.
+
 The commercial projection uses the normal evidence, licence and review gates. See the
 [batch decisions](https://github.com/hortinis/hortinis-plants/blob/HEAD/data/curation/plant-integration/reviewed-plant-nutrition-decisions.md).
