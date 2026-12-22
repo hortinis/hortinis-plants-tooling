@@ -1,0 +1,9 @@
+{
+  "description": {
+    "en": "Gurney’s describes the roots as sweet and mild.",
+    "fr": "Gurney’s décrit les racines comme douces et sucrées."
+  },
+  "attributedTo": "Gurney’s",
+  "part": "root",
+  "tasteTags": ["sweet", "mild"]
+}

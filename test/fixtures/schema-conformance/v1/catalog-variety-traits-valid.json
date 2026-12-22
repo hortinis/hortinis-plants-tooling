@@ -1,0 +1,19 @@
+{
+  "traits": [
+    {
+      "trait": "stature",
+      "stature": "compact",
+      "part": "plant"
+    },
+    {
+      "trait": "length",
+      "part": "fruit",
+      "quantity": {
+        "minimum": 10,
+        "maximum": 14,
+        "unit": "cm"
+      },
+      "qualifier": "typical"
+    }
+  ]
+}

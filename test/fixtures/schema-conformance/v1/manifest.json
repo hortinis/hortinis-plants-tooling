@@ -1831,6 +1831,72 @@
           }
         ]
       }
+    },
+    {
+      "id": "catalog-display-description-valid",
+      "schemaId": "urn:hortinis:plants:schema:v1:display-description",
+      "fixture": "catalog-display-description-valid.json",
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "id": "catalog-display-description-untranslated",
+      "schemaId": "urn:hortinis:plants:schema:v1:display-description",
+      "fixture": "catalog-display-description-untranslated.json",
+      "expected": {
+        "valid": false,
+        "errors": [
+          {
+            "instancePath": "/description",
+            "keyword": "required"
+          }
+        ]
+      }
+    },
+    {
+      "id": "catalog-variety-traits-valid",
+      "schemaId": "urn:hortinis:plants:schema:v1:variety-traits",
+      "fixture": "catalog-variety-traits-valid.json",
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "id": "catalog-variety-traits-unknown-stature",
+      "schemaId": "urn:hortinis:plants:schema:v1:variety-traits",
+      "fixture": "catalog-variety-traits-unknown-stature.json",
+      "expected": {
+        "valid": false,
+        "errors": [
+          {
+            "instancePath": "/traits/0/stature",
+            "keyword": "enum"
+          }
+        ]
+      }
+    },
+    {
+      "id": "catalog-eating-quality-valid",
+      "schemaId": "urn:hortinis:plants:schema:v1:eating-quality",
+      "fixture": "catalog-eating-quality-valid.json",
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "id": "catalog-eating-quality-unattributed",
+      "schemaId": "urn:hortinis:plants:schema:v1:eating-quality",
+      "fixture": "catalog-eating-quality-unattributed.json",
+      "expected": {
+        "valid": false,
+        "errors": [
+          {
+            "instancePath": "",
+            "keyword": "required"
+          }
+        ]
+      }
     }
   ]
 }
