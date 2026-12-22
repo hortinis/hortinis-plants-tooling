@@ -558,7 +558,8 @@ export function validateValidationDataset(
     ) {
       for (const item of value.rules as unknown[]) {
         const donor = asRecord(asRecord(item)?.pollenDonor);
-        if (!donor) continue;
+        // A named cultivar or described partner outside the catalog has no subject to resolve.
+        if (!donor || donor.subject === undefined) continue;
         checkSubject(donor.subject, id, false, missing, issues);
         if (
           asRecord(record.subject)?.type === "cultivar" &&
@@ -573,6 +574,7 @@ export function validateValidationDataset(
         }
       }
     }
+    checkVarietyTraitSubject(record, id, get, issues);
     if (
       record.predicate === "cultivation_window" &&
       value?.mappingMethod === "local-inference" &&
@@ -1021,7 +1023,11 @@ export function validateValidationDataset(
   }
 
   try {
-    assertionSupersession(dataset);
+    checkSingleDisplayDescription(
+      dataset.assertions,
+      assertionSupersession(dataset),
+      issues,
+    );
   } catch (error) {
     issues.push({
       code: "INVALID_SUPERSESSION",
@@ -1794,6 +1800,58 @@ function ancestorSubjects(
   return parents;
 }
 
+const varietyTraitConceptKinds = new Set([
+  "growing-type",
+  "supplier-accession",
+]);
+
+/** Variety traits describe cultivars, growing types and supplier accessions only. */
+function checkVarietyTraitSubject(
+  record: DatasetRecord,
+  id: string,
+  get: (kind: string, id: string) => DatasetRecord | undefined,
+  issues: DatasetValidationIssue[],
+): void {
+  if (record.predicate !== "variety_traits") return;
+  const subject = asRecord(record.subject);
+  if (subject?.type !== "plant-concept") return;
+  const concept = get("plantConcepts", stringField(subject, "id") ?? "");
+  const kind = stringField(concept, "kind");
+  if (concept !== undefined && !varietyTraitConceptKinds.has(kind ?? "")) {
+    issues.push({
+      code: "INVALID_SCOPE",
+      recordId: id,
+      message: `Variety traits require a cultivar, growing type or supplier accession, not a ${kind ?? "<missing>"} plant concept`,
+    });
+  }
+}
+
+/** A subject has at most one active display description; a replacement supersedes its predecessor. */
+function checkSingleDisplayDescription(
+  assertions: readonly DatasetRecord[],
+  retired: ReadonlySet<unknown>,
+  issues: DatasetValidationIssue[],
+): void {
+  const seen = new Map<string, string>();
+  for (const record of assertions) {
+    if (record.predicate !== "display_description" || retired.has(record.id))
+      continue;
+    const subject = asRecord(record.subject);
+    const key = `${String(subject?.type)}/${String(subject?.id)}`;
+    const id = recordId(record);
+    const previous = seen.get(key);
+    if (previous === undefined) {
+      seen.set(key, id);
+      continue;
+    }
+    issues.push({
+      code: "INVALID_SCOPE",
+      recordId: id,
+      message: `Subject ${key} already has active display description ${previous}`,
+    });
+  }
+}
+
 function checkFactValue(
   record: DatasetRecord,
   issues: DatasetValidationIssue[],
@@ -1988,6 +2046,41 @@ function checkFactValue(
         message: "An establishment guidance quantity has reversed bounds.",
       });
     }
+  }
+  if (predicate === "variety_traits" && Array.isArray(valueRecord?.traits)) {
+    const reversed = valueRecord.traits.some((entry: unknown) => {
+      const range = asRecord(asRecord(entry)?.quantity);
+      return (
+        hasNumber(range?.minimum) &&
+        hasNumber(range?.maximum) &&
+        range.minimum > range.maximum
+      );
+    });
+    if (reversed) {
+      issues.push({
+        code: "INVALID_VALUE_RANGE",
+        recordId: id,
+        message: "A variety trait quantity has reversed bounds.",
+      });
+    }
+  }
+  if (
+    predicate === "nutrition_guidance" &&
+    Array.isArray(valueRecord?.actions) &&
+    valueRecord.actions.some((entry: unknown) => {
+      const range = asRecord(asRecord(entry)?.interval);
+      return (
+        hasNumber(range?.minimum) &&
+        hasNumber(range?.maximum) &&
+        range.minimum > range.maximum
+      );
+    })
+  ) {
+    issues.push({
+      code: "INVALID_VALUE_RANGE",
+      recordId: id,
+      message: "A nutrition guidance interval has reversed bounds.",
+    });
   }
   const phRanges =
     predicate === "soil_ph_range"
