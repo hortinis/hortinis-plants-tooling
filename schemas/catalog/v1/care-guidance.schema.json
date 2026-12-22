@@ -4,13 +4,31 @@
   "title": "Source-specific plant care actions",
   "type": "object",
   "additionalProperties": false,
-  "required": ["groups", "evaluation"],
+  "required": ["evaluation"],
+  "anyOf": [
+    {
+      "type": "object",
+      "required": ["groups"],
+      "properties": { "groups": true }
+    },
+    {
+      "type": "object",
+      "required": ["observations"],
+      "properties": { "observations": true }
+    }
+  ],
   "properties": {
     "groups": {
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
       "items": { "$ref": "#/$defs/group" }
+    },
+    "observations": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/observation" }
     },
     "evaluation": { "const": "observation-dependent" },
     "applicabilityPath": {
@@ -27,6 +45,55 @@
   "$defs": {
     "text": {
       "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
+    },
+    "strength": {
+      "enum": [
+        "required",
+        "recommended",
+        "optional",
+        "prohibited",
+        "unnecessary"
+      ]
+    },
+    "actionCode": {
+      "enum": [
+        "install-support",
+        "train",
+        "formative-prune",
+        "maintenance-prune",
+        "renewal-prune",
+        "deadhead",
+        "pinch",
+        "thin",
+        "remove-spent",
+        "remove-damaged",
+        "retain-growth",
+        "divide",
+        "hill",
+        "limit-harvest",
+        "cease-deadheading",
+        "mulch",
+        "prevent-weeds",
+        "remove-weeds",
+        "consult-for-weed-control",
+        "cultivate",
+        "split-cloves",
+        "avoid-damage",
+        "rotate-crop",
+        "wear-protection",
+        "incorporate",
+        "plant",
+        "leave-in-ground",
+        "protect-from-freeze",
+        "harvest",
+        "contain-spread",
+        "intersow",
+        "force",
+        "blanch",
+        "remove-cover",
+        "terminate",
+        "shade"
+      ]
     },
     "group": {
       "type": "object",
@@ -59,53 +126,10 @@
     "action": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["action", "strength", "target"],
+      "required": ["action", "target"],
       "properties": {
-        "action": {
-          "enum": [
-            "install-support",
-            "train",
-            "formative-prune",
-            "maintenance-prune",
-            "renewal-prune",
-            "deadhead",
-            "pinch",
-            "thin",
-            "remove-spent",
-            "remove-damaged",
-            "retain-growth",
-            "divide",
-            "hill",
-            "limit-harvest",
-            "cease-deadheading",
-            "mulch",
-            "prevent-weeds",
-            "remove-weeds",
-            "consult-for-weed-control",
-            "cultivate",
-            "split-cloves",
-            "avoid-damage",
-            "rotate-crop",
-            "wear-protection",
-            "incorporate",
-            "plant",
-            "leave-in-ground",
-            "protect-from-freeze",
-            "harvest",
-            "contain-spread",
-            "intersow",
-            "force"
-          ]
-        },
-        "strength": {
-          "enum": [
-            "required",
-            "recommended",
-            "optional",
-            "prohibited",
-            "unnecessary"
-          ]
-        },
+        "action": { "$ref": "#/$defs/actionCode" },
+        "strength": { "$ref": "#/$defs/strength" },
         "target": { "$ref": "#/$defs/text" },
         "purpose": { "$ref": "#/$defs/text" },
         "method": { "$ref": "#/$defs/text" },
@@ -146,82 +170,7 @@
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["measure", "unit", "value", "relation"],
-            "properties": {
-              "measure": {
-                "enum": [
-                  "spacing",
-                  "height",
-                  "depth",
-                  "thickness",
-                  "distance",
-                  "temperature",
-                  "length",
-                  "buds",
-                  "leaves"
-                ]
-              },
-              "unit": {
-                "enum": ["cm", "mm", "m", "in", "ft", "Cel", "degF", "count"]
-              },
-              "value": { "type": "number" },
-              "relation": {
-                "enum": ["exact", "approximate", "maximum", "minimum"]
-              }
-            },
-            "allOf": [
-              {
-                "if": {
-                  "type": "object",
-                  "properties": { "measure": { "const": "temperature" } }
-                },
-                "then": {
-                  "type": "object",
-                  "properties": { "unit": { "enum": ["Cel", "degF"] } }
-                }
-              },
-              {
-                "if": {
-                  "type": "object",
-                  "properties": { "measure": { "enum": ["buds", "leaves"] } }
-                },
-                "then": {
-                  "type": "object",
-                  "properties": {
-                    "unit": { "const": "count" },
-                    "value": { "type": "integer", "minimum": 1 }
-                  }
-                }
-              },
-              {
-                "if": {
-                  "type": "object",
-                  "properties": {
-                    "measure": {
-                      "enum": [
-                        "spacing",
-                        "height",
-                        "depth",
-                        "thickness",
-                        "distance",
-                        "length"
-                      ]
-                    }
-                  }
-                },
-                "then": {
-                  "type": "object",
-                  "properties": {
-                    "unit": { "enum": ["cm", "mm", "in", "m", "ft"] },
-                    "value": { "type": "number", "exclusiveMinimum": 0 }
-                  }
-                }
-              }
-            ]
-          }
+          "items": { "$ref": "#/$defs/dimension" }
         },
         "methodKind": {
           "enum": [
@@ -235,6 +184,122 @@
             "hand-pull",
             "shallow-cultivation"
           ]
+        },
+        "duration": {
+          "$ref": "urn:hortinis:plants:schema:v1:establishment-guidance#/$defs/step/properties/duration"
+        },
+        "rating": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label"],
+          "properties": {
+            "label": { "$ref": "#/$defs/text" },
+            "score": { "type": "number" },
+            "scheme": { "$ref": "#/$defs/text" }
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "type": "object",
+          "required": ["strength"],
+          "properties": { "strength": true }
+        },
+        {
+          "type": "object",
+          "required": ["rating"],
+          "properties": { "rating": true }
+        }
+      ]
+    },
+    "dimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["measure", "unit", "value", "relation"],
+      "properties": {
+        "measure": {
+          "enum": [
+            "spacing",
+            "height",
+            "depth",
+            "thickness",
+            "distance",
+            "temperature",
+            "length",
+            "buds",
+            "leaves"
+          ]
+        },
+        "unit": {
+          "enum": ["cm", "mm", "m", "in", "ft", "Cel", "degF", "count"]
+        },
+        "value": { "type": "number" },
+        "relation": { "enum": ["exact", "approximate", "maximum", "minimum"] }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": { "measure": { "const": "temperature" } }
+          },
+          "then": {
+            "type": "object",
+            "properties": { "unit": { "enum": ["Cel", "degF"] } }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": { "measure": { "enum": ["buds", "leaves"] } }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "unit": { "const": "count" },
+              "value": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "measure": {
+                "enum": [
+                  "spacing",
+                  "height",
+                  "depth",
+                  "thickness",
+                  "distance",
+                  "length"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "unit": { "enum": ["cm", "mm", "in", "m", "ft"] },
+              "value": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          }
+        }
+      ]
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "text"],
+      "properties": {
+        "kind": { "enum": ["risk", "trial-observation"] },
+        "text": { "$ref": "#/$defs/text" },
+        "relatedAction": { "$ref": "#/$defs/actionCode" },
+        "target": { "$ref": "#/$defs/text" },
+        "allOfConditions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/text" }
         }
       }
     }

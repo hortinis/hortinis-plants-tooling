@@ -4,9 +4,21 @@
   "title": "Source-specific pollination guidance",
   "type": "object",
   "additionalProperties": false,
-  "required": ["evidenceBasis", "sourceSetting", "rules", "limitations"],
+  "required": ["evidenceBasis", "sourceSetting", "limitations"],
+  "anyOf": [
+    {
+      "type": "object",
+      "required": ["rules"],
+      "properties": { "rules": true }
+    },
+    {
+      "type": "object",
+      "required": ["fertility"],
+      "properties": { "fertility": true }
+    }
+  ],
   "properties": {
-    "evidenceBasis": { "const": "horticultural-advice" },
+    "evidenceBasis": { "enum": ["horticultural-advice", "trial-result"] },
     "sourceSetting": {
       "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
     },
@@ -15,6 +27,27 @@
       "minItems": 1,
       "uniqueItems": true,
       "items": { "$ref": "#/$defs/rule" }
+    },
+    "fertility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "enum": [
+            "self-fertile",
+            "partly-self-fertile",
+            "self-incompatible",
+            "varies-by-cultivar"
+          ]
+        },
+        "appliesTo": {
+          "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
+        },
+        "guidance": {
+          "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
+        }
+      }
     },
     "limitations": {
       "type": "array",
@@ -54,7 +87,11 @@
           ]
         },
         "mechanism": {
-          "enum": ["cross-pollination", "insect-mediated-pollen-transfer"]
+          "enum": [
+            "cross-pollination",
+            "insect-mediated-pollen-transfer",
+            "hand-pollination"
+          ]
         },
         "outcome": {
           "enum": [
@@ -62,7 +99,8 @@
             "nut-set",
             "crop-size",
             "kernel-sweetness",
-            "adequate-pollination"
+            "adequate-pollination",
+            "seediness"
           ]
         },
         "recipientQualifier": {
@@ -79,15 +117,36 @@
         "pollenDonor": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["subject", "qualifier"],
+          "required": ["qualifier"],
           "properties": {
             "subject": {
               "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/subjectReference"
             },
+            "cultivarName": { "type": "string", "pattern": "\\S" },
+            "description": {
+              "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
+            },
             "qualifier": {
               "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
             }
-          }
+          },
+          "oneOf": [
+            {
+              "type": "object",
+              "required": ["subject"],
+              "properties": { "subject": true }
+            },
+            {
+              "type": "object",
+              "required": ["cultivarName"],
+              "properties": { "cultivarName": true }
+            },
+            {
+              "type": "object",
+              "required": ["description"],
+              "properties": { "description": true }
+            }
+          ]
         },
         "pollenCarrier": { "enum": ["insects", "wind"] }
       },
@@ -108,8 +167,15 @@
               },
               "pollenDonor": true
             }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mechanism": { "const": "insect-mediated-pollen-transfer" }
+            }
           },
-          "else": {
+          "then": {
             "properties": {
               "effect": { "const": "allow-pollen-transfer" },
               "outcome": { "const": "adequate-pollination" },
@@ -119,6 +185,31 @@
             "not": {
               "properties": { "pollenDonor": true },
               "required": ["pollenDonor"]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "mechanism": { "const": "hand-pollination" } }
+          },
+          "then": {
+            "properties": {
+              "effect": {
+                "enum": ["allow-pollen-transfer", "improves-production"]
+              },
+              "outcome": { "enum": ["adequate-pollination", "fruit-set"] }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": ["pollenDonor"],
+                  "properties": { "pollenDonor": true }
+                },
+                {
+                  "required": ["pollenCarrier"],
+                  "properties": { "pollenCarrier": true }
+                }
+              ]
             }
           }
         }

@@ -7,7 +7,7 @@
   "required": ["evaluation", "relationship", "actions"],
   "properties": {
     "evaluation": { "const": "source-guidance-only" },
-    "relationship": { "enum": ["independent", "sequence"] },
+    "relationship": { "enum": ["independent", "alternatives", "sequence"] },
     "actions": {
       "type": "array",
       "minItems": 1,
@@ -31,7 +31,11 @@
   },
   "allOf": [
     {
-      "if": { "properties": { "relationship": { "const": "sequence" } } },
+      "if": {
+        "properties": {
+          "relationship": { "enum": ["alternatives", "sequence"] }
+        }
+      },
       "then": {
         "properties": { "actions": { "type": "array", "minItems": 2 } }
       }
@@ -565,6 +569,232 @@
                 }
               }
             }
+          }
+        },
+        { "$ref": "#/$defs/guidanceAction" }
+      ]
+    },
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit"],
+      "properties": {
+        "amount": { "type": "number", "exclusiveMinimum": 0 },
+        "minimum": { "type": "number", "exclusiveMinimum": 0 },
+        "maximum": { "type": "number", "exclusiveMinimum": 0 },
+        "unit": { "enum": ["d", "wk", "mo", "a", "kg/ha"] },
+        "approximate": { "type": "boolean" }
+      },
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["amount"],
+          "properties": { "amount": true, "minimum": false, "maximum": false }
+        },
+        {
+          "type": "object",
+          "required": ["minimum", "maximum"],
+          "properties": { "amount": false, "minimum": true, "maximum": true }
+        }
+      ]
+    },
+    "guidanceAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "strength"],
+      "properties": {
+        "action": {
+          "enum": [
+            "feed",
+            "add-organic-matter",
+            "mulch",
+            "avoid-excess-nutrient",
+            "maintain-soil-fertility",
+            "limit-nutrient-input",
+            "restrict-inputs",
+            "test-soil"
+          ]
+        },
+        "strength": {
+          "$ref": "urn:hortinis:plants:schema:v1:care-guidance#/$defs/strength"
+        },
+        "product": {
+          "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
+        },
+        "productOptions": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
+          }
+        },
+        "nutrient": { "enum": ["N", "P", "K", "B", "P2O5", "K2O"] },
+        "fertilityLevel": { "enum": ["low", "moderate", "high"] },
+        "setting": { "enum": ["in_ground", "container", "aquatic"] },
+        "allOfTiming": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:hortinis:plants:schema:v1:establishment-guidance#/$defs/timing"
+          }
+        },
+        "interval": {
+          "allOf": [
+            { "$ref": "#/$defs/quantity" },
+            {
+              "type": "object",
+              "properties": { "unit": { "enum": ["d", "wk", "mo", "a"] } }
+            }
+          ]
+        },
+        "intervalLimit": { "enum": ["minimum", "maximum"] },
+        "frequency": {
+          "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
+        },
+        "dose": { "const": "product-label" },
+        "limit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["relation", "quantity", "period"],
+          "properties": {
+            "relation": { "enum": ["minimum", "maximum"] },
+            "quantity": {
+              "allOf": [
+                { "$ref": "#/$defs/quantity" },
+                {
+                  "type": "object",
+                  "required": ["amount"],
+                  "properties": { "unit": { "const": "kg/ha" }, "amount": true }
+                }
+              ]
+            },
+            "period": { "enum": ["year", "application"] }
+          }
+        },
+        "placement": {
+          "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
+        },
+        "method": {
+          "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
+        },
+        "purpose": {
+          "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
+        },
+        "risk": {
+          "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
+        },
+        "adjustFor": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
+          }
+        },
+        "allowedInputs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
+          }
+        },
+        "excludedInputs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
+          }
+        },
+        "allOfConditions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
+          }
+        },
+        "anyOfConditions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/localizedText"
+          }
+        }
+      },
+      "dependentRequired": { "intervalLimit": ["interval"] },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": ["action"],
+            "properties": {
+              "action": {
+                "enum": ["avoid-excess-nutrient", "limit-nutrient-input"]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": ["nutrient"],
+            "properties": { "nutrient": true }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["action"],
+            "properties": { "action": { "const": "maintain-soil-fertility" } }
+          },
+          "then": {
+            "type": "object",
+            "required": ["fertilityLevel"],
+            "properties": { "fertilityLevel": true }
+          },
+          "else": {
+            "type": "object",
+            "properties": { "fertilityLevel": false }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["action"],
+            "properties": { "action": { "const": "limit-nutrient-input" } }
+          },
+          "then": {
+            "type": "object",
+            "required": ["limit"],
+            "properties": { "limit": true }
+          },
+          "else": { "type": "object", "properties": { "limit": false } }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["action"],
+            "properties": { "action": { "const": "restrict-inputs" } }
+          },
+          "then": {
+            "type": "object",
+            "anyOf": [
+              {
+                "required": ["allowedInputs"],
+                "properties": { "allowedInputs": true }
+              },
+              {
+                "required": ["excludedInputs"],
+                "properties": { "excludedInputs": true }
+              }
+            ]
+          },
+          "else": {
+            "type": "object",
+            "properties": { "allowedInputs": false, "excludedInputs": false }
           }
         }
       ]
