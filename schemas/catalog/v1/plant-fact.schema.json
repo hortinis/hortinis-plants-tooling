@@ -30,6 +30,9 @@
         "cultivar_description",
         "tomato_fruit_type",
         "plant_form_description",
+        "display_description",
+        "variety_traits",
+        "eating_quality",
         "horticultural_classification",
         "regulated_seed_eligibility",
         "botanical_scope",
@@ -78,26 +81,16 @@
   "allOf": [
     {
       "if": {
-        "properties": {
-          "predicate": {
-            "const": "tomato_fruit_type"
-          }
-        },
+        "properties": { "predicate": { "const": "tomato_fruit_type" } },
         "required": ["predicate"]
       },
       "then": {
         "properties": {
           "subject": {
             "type": "object",
-            "properties": {
-              "type": {
-                "const": "cultivar"
-              }
-            }
+            "properties": { "type": { "const": "cultivar" } }
           },
-          "value": {
-            "enum": ["cherry", "oxheart"]
-          }
+          "value": { "enum": ["cherry", "oxheart"] }
         }
       }
     },
@@ -212,6 +205,55 @@
               "scheme": { "const": "plantdepommedeterre-qualite-culinaire" }
             }
           }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "predicate": { "const": "display_description" } },
+        "required": ["predicate"]
+      },
+      "then": {
+        "properties": {
+          "subject": {
+            "type": "object",
+            "properties": {
+              "type": { "enum": ["plant-concept", "cultivar-group"] }
+            }
+          },
+          "value": {
+            "$ref": "urn:hortinis:plants:schema:v1:display-description"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "predicate": { "const": "variety_traits" } },
+        "required": ["predicate"]
+      },
+      "then": {
+        "properties": {
+          "subject": {
+            "type": "object",
+            "properties": { "type": { "enum": ["plant-concept", "cultivar"] } }
+          },
+          "value": { "$ref": "urn:hortinis:plants:schema:v1:variety-traits" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "predicate": { "const": "eating_quality" } },
+        "required": ["predicate"]
+      },
+      "then": {
+        "properties": {
+          "subject": {
+            "type": "object",
+            "properties": { "type": { "enum": ["plant-concept", "cultivar"] } }
+          },
+          "value": { "$ref": "urn:hortinis:plants:schema:v1:eating-quality" }
         }
       }
     },

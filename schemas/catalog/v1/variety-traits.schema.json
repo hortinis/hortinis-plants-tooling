@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hortinis:plants:schema:v1:variety-traits",
+  "title": "Source-attributed variety traits",
+  "description": "Traits that tell varieties of one crop apart, displayed as label and value rows on a variety card.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["traits"],
+  "properties": {
+    "traits": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/trait" }
+    }
+  },
+  "$defs": {
+    "text": {
+      "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/englishFrenchText"
+    },
+    "traitCode": {
+      "enum": [
+        "fruit-colour",
+        "skin-colour",
+        "flesh-colour",
+        "colour",
+        "shape",
+        "size-class",
+        "length",
+        "width",
+        "diameter",
+        "height",
+        "mass",
+        "seed-count",
+        "count",
+        "texture",
+        "seed-type",
+        "flowering-type",
+        "fruiting-type",
+        "bearing",
+        "earliness",
+        "season",
+        "budbreak",
+        "bolting",
+        "day-length-group",
+        "habit",
+        "stature",
+        "vigour",
+        "plant-height",
+        "spread",
+        "vine-length",
+        "foliage",
+        "flower-form",
+        "productivity",
+        "pungency",
+        "keeping-class",
+        "horticultural-group",
+        "use",
+        "other"
+      ]
+    },
+    "part": {
+      "enum": [
+        "plant",
+        "fruit",
+        "root",
+        "pod",
+        "bulb",
+        "tuber",
+        "leaf",
+        "leaf-stalk",
+        "flower",
+        "head",
+        "nut",
+        "cob",
+        "cluster",
+        "chicon",
+        "swollen-stem",
+        "shoot",
+        "seed",
+        "clove",
+        "stem",
+        "shank",
+        "cane"
+      ]
+    },
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit"],
+      "properties": {
+        "amount": { "type": "number", "exclusiveMinimum": 0 },
+        "minimum": { "type": "number", "exclusiveMinimum": 0 },
+        "maximum": { "type": "number", "exclusiveMinimum": 0 },
+        "unit": { "enum": ["mm", "cm", "m", "g", "kg", "1", "d", "wk", "a"] }
+      },
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["amount"],
+          "properties": { "amount": true, "minimum": false, "maximum": false }
+        },
+        {
+          "type": "object",
+          "required": ["minimum", "maximum"],
+          "properties": { "amount": false, "minimum": true, "maximum": true }
+        },
+        {
+          "type": "object",
+          "required": ["minimum"],
+          "properties": { "amount": false, "minimum": true, "maximum": false }
+        },
+        {
+          "type": "object",
+          "required": ["maximum"],
+          "properties": { "amount": false, "minimum": false, "maximum": true }
+        }
+      ]
+    },
+    "rating": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "scheme"],
+      "properties": {
+        "label": { "type": "string", "pattern": "\\S" },
+        "score": { "type": "number" },
+        "scheme": { "type": "string", "pattern": "\\S" }
+      }
+    },
+    "trait": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trait"],
+      "properties": {
+        "trait": { "$ref": "#/$defs/traitCode" },
+        "label": { "$ref": "#/$defs/text" },
+        "part": { "$ref": "#/$defs/part" },
+        "stature": {
+          "enum": ["compact", "dwarf", "miniature", "standard", "tall"]
+        },
+        "text": { "$ref": "#/$defs/text" },
+        "quantity": { "$ref": "#/$defs/quantity" },
+        "qualifier": {
+          "enum": ["approximate", "up-to", "at-least", "typical", "mean"]
+        },
+        "rating": { "$ref": "#/$defs/rating" },
+        "comparedWith": { "type": "string", "pattern": "\\S" }
+      },
+      "anyOf": [
+        {
+          "type": "object",
+          "required": ["text"],
+          "properties": { "text": true }
+        },
+        {
+          "type": "object",
+          "required": ["quantity"],
+          "properties": { "quantity": true }
+        },
+        {
+          "type": "object",
+          "required": ["rating"],
+          "properties": { "rating": true }
+        },
+        {
+          "type": "object",
+          "required": ["stature"],
+          "properties": { "stature": true }
+        }
+      ],
+      "dependentRequired": { "qualifier": ["quantity"] },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": ["trait"],
+            "properties": { "trait": { "const": "stature" } }
+          },
+          "then": {
+            "type": "object",
+            "required": ["stature"],
+            "properties": { "stature": true }
+          },
+          "else": { "type": "object", "properties": { "stature": false } }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["trait"],
+            "properties": { "trait": { "const": "other" } }
+          },
+          "then": {
+            "type": "object",
+            "required": ["label"],
+            "properties": { "label": true }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["trait"],
+            "properties": {
+              "trait": {
+                "enum": [
+                  "length",
+                  "width",
+                  "diameter",
+                  "height",
+                  "plant-height",
+                  "spread",
+                  "vine-length"
+                ]
+              },
+              "quantity": true
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "quantity": {
+                "type": "object",
+                "properties": { "unit": { "enum": ["mm", "cm", "m"] } }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["trait"],
+            "properties": { "trait": { "const": "mass" } }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "quantity": {
+                "type": "object",
+                "properties": { "unit": { "enum": ["g", "kg"] } }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["trait"],
+            "properties": { "trait": { "enum": ["seed-count", "count"] } }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "quantity": {
+                "type": "object",
+                "properties": { "unit": { "const": "1" } }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

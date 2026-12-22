@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hortinis:plants:schema:v1:display-description",
+  "title": "Editorial display description",
+  "description": "A short English and French summary of a crop, growing type, crop-use group, production scope, supplier accession or cultivar group for its picker or browse card.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["description"],
+  "properties": { "description": { "$ref": "#/$defs/boundedText" } },
+  "$defs": {
+    "boundedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["en", "fr"],
+      "properties": {
+        "en": { "type": "string", "pattern": "\\S", "maxLength": 240 },
+        "fr": { "type": "string", "pattern": "\\S", "maxLength": 240 }
+      }
+    }
+  }
+}
