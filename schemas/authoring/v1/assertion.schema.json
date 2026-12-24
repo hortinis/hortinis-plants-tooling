@@ -58,6 +58,7 @@
         "days_to_first_harvest",
         "spacing",
         "yield",
+        "default_spacing",
         "sowing_window",
         "transplant_window",
         "harvest_window",
@@ -332,6 +333,17 @@
     },
     {
       "if": {
+        "properties": { "predicate": { "const": "default_spacing" } },
+        "required": ["predicate"]
+      },
+      "then": {
+        "properties": {
+          "value": { "$ref": "urn:hortinis:plants:schema:v1:default-spacing" }
+        }
+      }
+    },
+    {
+      "if": {
         "properties": { "predicate": { "const": "yield" } },
         "required": ["predicate"]
       },
@@ -497,8 +509,35 @@
                 "enum": [
                   "identity",
                   "combined-action-preserved",
-                  "normalized-source-timing"
+                  "normalized-source-timing",
+                  "calculated-from-calendar"
                 ]
+              }
+            },
+            "if": {
+              "properties": {
+                "mappingMethod": { "const": "calculated-from-calendar" }
+              },
+              "required": ["mappingMethod"]
+            },
+            "then": {
+              "properties": {
+                "timing": {
+                  "$ref": "urn:hortinis:plants:schema:v1:cultivation-rule#/$defs/relativeDayWindow"
+                },
+                "sourceTiming": {
+                  "type": "object",
+                  "required": ["window", "referenceDate", "referenceLocation"],
+                  "properties": {
+                    "window": {
+                      "$ref": "urn:hortinis:plants:schema:v1:cultivation-rule#/$defs/calendarDateWindow"
+                    },
+                    "referenceDate": {
+                      "$ref": "urn:hortinis:plants:schema:v1:cultivation-rule#/$defs/monthDay"
+                    },
+                    "referenceLocation": { "type": "string", "minLength": 1 }
+                  }
+                }
               }
             }
           }

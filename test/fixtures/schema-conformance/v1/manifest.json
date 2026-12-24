@@ -1793,6 +1793,21 @@
       }
     },
     {
+      "id": "catalog-default-spacing-value-valid",
+      "schemaId": "urn:hortinis:plants:schema:v1:default-spacing",
+      "fixture": "catalog-default-spacing-value-valid.json",
+      "expected": { "valid": true }
+    },
+    {
+      "id": "catalog-default-spacing-value-single-axis",
+      "schemaId": "urn:hortinis:plants:schema:v1:default-spacing",
+      "fixture": "catalog-default-spacing-value-single-axis.json",
+      "expected": {
+        "valid": false,
+        "errors": [{ "instancePath": "", "keyword": "required" }]
+      }
+    },
+    {
       "id": "catalog-yield-untranslated-part-invalid",
       "schemaId": "urn:hortinis:plants:schema:v1:plant-fact",
       "fixture": "catalog-yield-untranslated-part-invalid.json",

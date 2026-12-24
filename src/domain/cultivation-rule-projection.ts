@@ -32,6 +32,9 @@ export function projectCultivationRules(
       evidenceReferenceIds: ids,
       action: value?.action,
       timing: value?.timing,
+      ...(value?.mappingMethod === "calculated-from-calendar"
+        ? { basis: "calculated" }
+        : {}),
     };
     const result = validate(
       "urn:hortinis:plants:schema:v1:cultivation-rule",

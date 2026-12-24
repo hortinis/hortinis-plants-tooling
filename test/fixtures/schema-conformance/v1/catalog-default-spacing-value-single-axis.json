@@ -1,0 +1,7 @@
+{
+  "method": "sown",
+  "withinRow": {
+    "amount": 5,
+    "unit": "cm"
+  }
+}

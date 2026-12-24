@@ -126,6 +126,15 @@ describe("yield", () => {
     }
   });
 
+  it("accepts a fresh yield whose mass basis the source does not state", () => {
+    expect(
+      validate("urn:hortinis:plants:schema:authoring:v1:assertion", {
+        ...assertion,
+        value: { ...value, massBasis: "not-stated" },
+      }).valid,
+    ).toBe(true);
+  });
+
   it("reports reversed yield bounds", () => {
     const issues = validateValidationDataset({
       ...dataset,

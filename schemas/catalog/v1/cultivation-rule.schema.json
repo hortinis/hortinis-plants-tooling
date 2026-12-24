@@ -32,6 +32,10 @@
     "timing": {
       "$ref": "#/$defs/timing"
     },
+    "basis": {
+      "description": "Present only when the timing was calculated by the catalog from a source's calendar dates and a reference frost date, instead of being stated by the source.",
+      "const": "calculated"
+    },
     "supersedesRuleIds": {
       "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/optionalIdentifierList"
     },

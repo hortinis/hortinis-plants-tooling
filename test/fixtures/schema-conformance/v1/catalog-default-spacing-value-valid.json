@@ -1,0 +1,11 @@
+{
+  "method": "planted",
+  "withinRow": {
+    "amount": 60,
+    "unit": "cm"
+  },
+  "betweenRow": {
+    "amount": 60,
+    "unit": "cm"
+  }
+}

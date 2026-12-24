@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:hortinis:plants:schema:v1:yield",
   "title": "Hortinis comparable fresh yield",
-  "description": "Total fresh mass of the named edible part before grading per square metre of planted growing area, over one complete crop cycle or one production year of a bearing perennial.",
+  "description": "Total fresh mass of the named edible part before grading per square metre of planted growing area, over one complete crop cycle or one production year of a bearing perennial. The mass basis is not-stated when the source gives a fresh yield without saying whether it was measured before grading.",
   "type": "object",
   "additionalProperties": false,
   "required": ["unit", "harvestedPart", "timeBasis", "massBasis", "areaBasis"],
@@ -15,7 +15,7 @@
       "$ref": "urn:hortinis:plants:schema:v1:common#/$defs/englishFrenchText"
     },
     "timeBasis": { "enum": ["crop-cycle", "production-year"] },
-    "massBasis": { "const": "total-fresh-before-grading" },
+    "massBasis": { "enum": ["total-fresh-before-grading", "not-stated"] },
     "areaBasis": { "const": "planted-area" }
   },
   "if": { "properties": { "amount": true }, "required": ["amount"] },

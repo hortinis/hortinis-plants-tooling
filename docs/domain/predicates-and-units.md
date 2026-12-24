@@ -41,6 +41,7 @@ germination_days
 days_to_first_harvest
 spacing
 yield
+default_spacing
 ```
 
 Authored timing predicates are `sowing_window`, `transplant_window`, `harvest_window` and
@@ -94,6 +95,33 @@ Use `amount` for a single reported value, or both `minimum` and `maximum` for a 
 forms are exclusive and the minimum must not exceed the maximum. Compare yields only within matching
 harvested parts, time bases and growing systems. Keep the source value, geography and growing system in
 evidence and context rather than in the value. Final spacing belongs to establishment guidance in `cm`.
+
+Use `massBasis` `not-stated` when a source, such as a seed catalog, gives a fresh yield per area without
+saying whether it was measured before grading. Do not claim a basis the source does not state.
+
+## Default spacing
+
+`default_spacing` is the one final spacing to start from for a crop grown by one method: `sown` in its
+final place, after thinning, or `planted` as seedlings, sets, cloves or tubers. Use one record per method.
+
+```json
+{
+  "method": "planted",
+  "withinRow": { "amount": 60, "unit": "cm" },
+  "betweenRow": { "amount": 60, "unit": "cm" }
+}
+```
+
+It is a catalog choice among recorded spacings. Its evidence cites the sources compared and its review
+gives the reason. All source spacings stay in establishment guidance.
+
+## Calculated frost-relative windows
+
+Prefer a window that a source states relative to frost. Without one, a `cultivation_window` may be
+calculated from a source's calendar window and the average last spring frost of the same place. It uses
+`mappingMethod` `calculated-from-calendar` and keeps the window, reference date and location in
+`sourceTiming`. The projected cultivation rule carries `basis` `calculated`. Rules without `basis` are
+stated by their source.
 
 ## Temperature profiles
 

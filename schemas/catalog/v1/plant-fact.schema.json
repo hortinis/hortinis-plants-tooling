@@ -61,7 +61,8 @@
         "germination_days",
         "days_to_first_harvest",
         "spacing",
-        "yield"
+        "yield",
+        "default_spacing"
       ]
     },
     "value": {},
@@ -670,6 +671,17 @@
               { "properties": { "maximum": true }, "required": ["maximum"] }
             ]
           }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "predicate": { "const": "default_spacing" } },
+        "required": ["predicate"]
+      },
+      "then": {
+        "properties": {
+          "value": { "$ref": "urn:hortinis:plants:schema:v1:default-spacing" }
         }
       }
     },
